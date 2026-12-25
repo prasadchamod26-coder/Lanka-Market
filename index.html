@@ -134,7 +134,7 @@
         <button class="dialog-switch" id="otpBack" type="button">ආපසු යන්න</button>
       </form>
       <button class="dialog-switch" id="authSwitch" type="button">ගිණුමක් නැද්ද? ලියාපදිංචි වන්න</button>
-      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-primary" id="myListingsButton" type="button">මගේ දැන්වීම්</button><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
+      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-primary" id="myListingsButton" type="button">මගේ දැන්වීම්</button><button class="button button-outline" id="myProfileButton" type="button">මගේ විකුණුම්කරු පැතිකඩ</button><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
       <p class="dialog-message" id="authMessage" role="status"></p>
     </div>
   </section>
@@ -172,6 +172,7 @@
       <span class="eyebrow">Lanka Market</span><h2>මගේ දැන්වීම්</h2>
       <p class="dialog-help">ඔබ පළ කළ දැන්වීම්වල තත්ත්වය බලන්න, සංස්කරණය කරන්න හෝ ඉවත් කරන්න.</p>
       <div id="myListingsSummary" class="dashboard-summary"></div>
+      <button class="button button-outline dashboard-profile-button" id="dashboardProfileButton" type="button">මගේ විකුණුම්කරු පැතිකඩ සංස්කරණය</button>
       <div id="myListingsContent" class="my-listings-content" aria-live="polite"></div>
       <p id="dashboardMessage" class="dialog-message" role="status"></p>
     </div>
@@ -198,6 +199,31 @@
     </div>
   </section>
   <section class="dialog-backdrop" id="detailsDialog" hidden aria-label="දැන්වීමේ විස්තර"><div class="dialog-card dialog-wide details-card"><button class="dialog-close" type="button" data-close="detailsDialog" aria-label="Close">×</button><div id="detailsContent"></div></div></section>
+  <section class="dialog-backdrop" id="profileDialog" hidden aria-label="විකුණුම්කරු පැතිකඩ">
+    <div class="dialog-card dialog-wide">
+      <button class="dialog-close" type="button" data-close="profileDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2>මගේ විකුණුම්කරු පැතිකඩ</h2>
+      <p class="dialog-help">ඔබගේ පොදු පැතිකඩ ගැනුම්කරුවන්ට පෙන්විය හැකිය. විද්‍යුත් තැපෑල හෝ මුරපදය මෙහි පෙන්වන්නේ නැහැ.</p>
+      <form id="profileForm" class="dialog-form">
+        <label>පෙන්විය යුතු නම<input id="profileDisplayName" required minlength="1" maxlength="80"></label>
+        <label>දුරකථන අංකය (පොදු පැතිකඩේ පෙන්වනු ඇත)<input id="profilePhone" type="tel" maxlength="20" placeholder="07XXXXXXXX"></label>
+        <div class="dialog-grid">
+          <label>දිස්ත්‍රික්කය<select id="profileDistrict"><option value="">තෝරන්න</option><option>Ampara</option><option>Anuradhapura</option><option>Badulla</option><option>Batticaloa</option><option>Colombo</option><option>Galle</option><option>Gampaha</option><option>Hambantota</option><option>Jaffna</option><option>Kalutara</option><option>Kandy</option><option>Kegalle</option><option>Kilinochchi</option><option>Kurunegala</option><option>Mannar</option><option>Matale</option><option>Matara</option><option>Monaragala</option><option>Mullaitivu</option><option>Nuwara Eliya</option><option>Polonnaruwa</option><option>Puttalam</option><option>Ratnapura</option><option>Trincomalee</option><option>Vavuniya</option></select></label>
+          <label>නගරය / ප්‍රදේශය<input id="profileCity" maxlength="100"></label>
+        </div>
+        <label>ඔබ ගැන කෙටි හැඳින්වීමක්<textarea id="profileBio" rows="4" maxlength="500" placeholder="ඔබ විකුණන භාණ්ඩ හෝ සේවා ගැන කෙටියෙන්..."></textarea></label>
+        <label class="profile-visibility"><input id="profileIsPublic" type="checkbox" checked> මගේ විකුණුම්කරු පැතිකඩ පොදුවේ පෙන්වන්න</label>
+        <button class="button button-primary" id="profileSaveButton" type="submit">පැතිකඩ සුරකින්න</button>
+      </form>
+      <p id="profileMessage" class="dialog-message" role="status"></p>
+    </div>
+  </section>
+  <section class="dialog-backdrop" id="sellerProfileDialog" hidden aria-label="විකුණුම්කරු පැතිකඩ">
+    <div class="dialog-card dialog-wide seller-profile-card">
+      <button class="dialog-close" type="button" data-close="sellerProfileDialog" aria-label="Close">×</button>
+      <div id="sellerProfileContent"></div>
+    </div>
+  </section>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
