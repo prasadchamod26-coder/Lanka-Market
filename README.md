@@ -20,7 +20,9 @@ The public website is a working frontend prototype. It is not yet a complete pro
 - Session-aware access to the listing submission form.
 - New listing submissions are sent with the signed-in user's ID and `pending` status.
 - Public listing query displays only records whose status is `active`.
-- Database Row Level Security (RLS) and restricted table grants.
+- Separate admin page at `admin.html` for reviewing pending listings.
+- Admin approval and rejection are protected by database RLS and a private role table.
+- Database Row Level Security (RLS), restricted table grants, and a server-side admin-role check.
 
 ## Current listing and account workflow
 
@@ -28,7 +30,7 @@ The public website is a working frontend prototype. It is not yet a complete pro
 2. A visitor must sign in to open the listing submission form.
 3. A signed-in user can submit a listing with a title, description, price, category, district, city/area, and contact phone number.
 4. New submissions are marked `pending` and are not shown publicly.
-5. A moderator/admin approval workflow has not been built yet, so pending submissions require a controlled administrative process before publication.
+5. An authorized admin can review pending listings at `admin.html`, then approve or reject them. Only an account explicitly assigned the `admin` role in the private database role table can use these controls.
 
 Email verification behavior depends on the Supabase Auth project settings. A complete real-account signup, email-confirmation, sign-in, and listing-submission test has not yet been performed.
 
@@ -36,7 +38,7 @@ Email verification behavior depends on the Supabase Auth project settings. A com
 
 - Listing photo uploads and image storage.
 - Seller profile pages and listing edit/delete screens.
-- Admin/moderator dashboard and safe approval/rejection workflow.
+- Moderator role and moderation audit log.
 - User reporting and scam-report handling.
 - Password reset and complete account recovery UX.
 - Live end-to-end browser testing on desktop and mobile.
@@ -57,6 +59,19 @@ No build tools are required.
 - Row Level Security is enabled for `public.listings`.
 - Anonymous visitors can read approved listings only; they cannot insert, update, or delete listings.
 - Authenticated users can read listings, submit pending listings, and manage only their own pending records under the database policies.
+- Admin role records are stored in the non-exposed `private.user_roles` table; browser clients cannot read or change this table.
+- Admin status checks and listing moderation are enforced by database functions and RLS policies. The browser never receives a service-role key.
+- To grant the first admin after that person has registered, run this in the Supabase SQL Editor after replacing the email with the exact trusted admin email:
+
+  ```sql
+  insert into private.user_roles (user_id, role)
+  select id, 'admin'
+  from auth.users
+  where email = 'YOUR_ADMIN_EMAIL'
+  on conflict (user_id) do update set role = 'admin';
+  ```
+
+  Verify the query inserted or updated exactly one row. Do not give admin access to ordinary users.
 - Database constraints validate listing fields and allowed categories, districts, and statuses.
 - Do not add payment or escrow handling without a separately reviewed design.
 - Prohibit illegal and restricted listings and provide a way to report suspicious content before public launch.
@@ -66,7 +81,7 @@ No build tools are required.
 1. **Phase 1 — Frontend foundation:** homepage, categories, search, sample listings and responsive layout. Implemented.
 2. **Phase 2 — Accounts and Supabase foundation:** authentication interface, database connection, RLS and pending listing submission. In progress; end-to-end account testing remains.
 3. **Phase 3 — Listing management:** seller edit/delete flows and listing photo uploads.
-4. **Phase 4 — Trust and moderation:** admin review, reports and scam-prevention measures.
+4. **Phase 4 — Trust and moderation:** basic admin review implemented; reports, audit log and scam-prevention measures remain.
 5. **Phase 5 — Release:** full testing, security review and hosting/release checks.
 
 ## License
