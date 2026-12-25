@@ -69,6 +69,8 @@ function setLanguage(language){
 function setAuthUI(user){
   currentUser=user;
   $("accountButton").textContent=user?(user.email.split("@")[0]):"පිවිසෙන්න";
+  $("headerMyListingsButton").hidden=!user;
+  $("headerMyListingsButton").textContent=currentLanguage==="si"?"මගේ දැන්වීම්":"My listings";
   $("postAdButton").textContent=currentLanguage==="si"?"+ දැන්වීමක් පළ කරන්න":"+ Post an ad";
   $("authTitle").textContent=user?"ඔබගේ ගිණුම":"ගිණුමට පිවිසෙන්න";
   $("authHelp").textContent=user?"ඔබ Lanka Market වෙත පිවිසී ඇත.":"ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
@@ -181,6 +183,7 @@ $("otpBack").addEventListener("click",()=>{
   $("authMessage").textContent="";pendingSignupEmail="";
 });
 $("myListingsButton").addEventListener("click",showMyListings);
+ $("headerMyListingsButton").addEventListener("click",showMyListings);
 $("myListingsContent").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-listing]");if(edit){openEditListing(edit.dataset.editListing);return;}
  const remove=event.target.closest("[data-delete-listing]");if(!remove)return;
