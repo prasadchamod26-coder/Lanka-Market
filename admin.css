@@ -11,3 +11,5 @@
 .report-actions .button{font-size:11px;padding:10px 12px}
 .report-actions .remove-listing{background:#9b3030}
 @media(max-width:600px){.report-topline{align-items:flex-start;flex-direction:column}.report-actions{display:grid}.report-actions .button{width:100%}}
+
+.admin-header-actions{display:flex;align-items:center;gap:14px}.admin-header-actions .language-btn{border:1px solid #cbd8ce;border-radius:8px;background:#fff;color:#14532d;padding:7px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}@media(max-width:600px){.admin-header-actions{gap:8px}.admin-header-actions .language-btn{padding:6px 8px}}
