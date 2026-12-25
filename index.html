@@ -88,6 +88,11 @@
             <select id="sortSelect"><option value="newest" data-i18n="sortNewest">අලුත්ම පළකිරීම්</option><option value="price-low" data-i18n="sortLow">අඩුම මිල</option><option value="price-high" data-i18n="sortHigh">වැඩිම මිල</option></select>
           </label>
         </div>
+        <div class="advanced-filters" aria-label="Advanced listing filters">
+          <label><span data-i18n="minPriceLabel">අවම මිල (රු.)</span><input id="minPriceInput" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+          <label><span data-i18n="maxPriceLabel">උපරිම මිල (රු.)</span><input id="maxPriceInput" type="number" min="0" step="any" inputmode="decimal" placeholder="උපරිමයක් නැත"></label>
+          <label><span data-i18n="listingTypeLabel">දැන්වීම් වර්ගය</span><select id="listingTypeSelect"><option value="all" data-i18n="listingTypeAll">සියල්ල</option><option value="real" data-i18n="listingTypeReal">සැබෑ දැන්වීම්</option><option value="sample" data-i18n="listingTypeSample">උදාහරණ පමණක්</option></select></label>
+        </div>
         <div class="listing-grid" id="listingGrid" aria-live="polite"></div>
         <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3 data-i18n="emptyTitle">දැන්වීම් හමු වුණේ නැහැ</h3><p data-i18n="emptyText">වෙනත් වචනයක් හෝ කාණ්ඩයක් භාවිතා කර සොයන්න.</p><button class="button button-outline" id="resetFilters" data-i18n="resetButton">සියල්ල පෙන්වන්න</button></div>
         <p class="demo-disclaimer" data-i18n="demoDisclaimer">මෙහි දැක්වෙන්නේ වෙබ් අඩවියේ ආකෘතිය පෙන්වීමට එක් කළ උදාහරණ දැන්වීම් පමණි.</p>
