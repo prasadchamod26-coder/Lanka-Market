@@ -391,7 +391,8 @@ $("resetRequestForm").addEventListener("submit",async event=>{
   const submit=$("resetRequestSubmit");submit.disabled=true;
   $("authMessage").textContent=authCopy("සබැඳිය යවමින්...","Sending the reset link...");
   try{
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+    const recoveryRedirectUrl=new URL(window.location.pathname,window.location.origin).href;
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirectUrl});
     if(error)throw error;
     $("authMessage").textContent=authCopy("මෙම Email ලිපිනයට ගිණුමක් තිබේ නම්, මුරපදය නැවත සකස් කිරීමේ සබැඳියක් එවනු ලැබේ. Email එක පරීක්ෂා කරන්න.","If an account exists for this email, a password reset link will be sent. Please check your email.");
   }catch(error){
