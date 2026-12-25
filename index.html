@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=phase7-1">
+  <link rel="stylesheet" href="style.css?v=phase8-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=phase7-1" defer></script>
+  <script src="app.js?v=phase8-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -199,6 +199,31 @@
     </div>
   </section>
   <section class="dialog-backdrop" id="detailsDialog" hidden aria-label="දැන්වීමේ විස්තර"><div class="dialog-card dialog-wide details-card"><button class="dialog-close" type="button" data-close="detailsDialog" aria-label="Close">×</button><div id="detailsContent"></div></div></section>
+  <section class="dialog-backdrop" id="reportDialog" hidden aria-label="දැන්වීමක් වාර්තා කරන්න">
+    <div class="dialog-card dialog-wide">
+      <button class="dialog-close" type="button" data-close="reportDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market · ආරක්ෂාව</span>
+      <h2>මෙම දැන්වීම වාර්තා කරන්න</h2>
+      <p class="dialog-help">වැරදි හෝ සැක සහිත දැන්වීම් ගැන අපට දන්වන්න. ඔබගේ වාර්තාව පරිපාලකයාට පමණක් පෙනේ.</p>
+      <form id="reportForm" class="dialog-form">
+        <label>වාර්තා කිරීමට හේතුව
+          <select id="reportReason" required>
+            <option value="">හේතුව තෝරන්න</option>
+            <option value="scam">වංචාවක් / සැක සහිත ක්‍රියාවක්</option>
+            <option value="misleading">නොමඟ යවන තොරතුරු</option>
+            <option value="prohibited">අවසර නොලත් භාණ්ඩයක්</option>
+            <option value="duplicate">එකම දැන්වීම නැවත පළ කිරීම</option>
+            <option value="inappropriate">නුසුදුසු අන්තර්ගතය</option>
+            <option value="wrong_contact">වැරදි සම්බන්ධතා තොරතුරු</option>
+            <option value="other">වෙනත් හේතුවක්</option>
+          </select>
+        </label>
+        <label>අමතර විස්තර (අත්‍යවශ්‍ය නොවේ)<textarea id="reportDetails" rows="4" maxlength="1000" placeholder="ඔබට සැකයක් ඇති වූ හේතුව කෙටියෙන් සඳහන් කරන්න..."></textarea></label>
+        <button class="button button-primary" id="reportSubmit" type="submit">වාර්තාව යවන්න</button>
+      </form>
+      <p id="reportMessage" class="dialog-message" role="status"></p>
+    </div>
+  </section>
   <section class="dialog-backdrop" id="profileDialog" hidden aria-label="විකුණුම්කරු පැතිකඩ">
     <div class="dialog-card dialog-wide">
       <button class="dialog-close" type="button" data-close="profileDialog" aria-label="Close">×</button>
