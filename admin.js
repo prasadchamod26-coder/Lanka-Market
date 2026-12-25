@@ -1,7 +1,9 @@
 const config=window.LANKA_MARKET_SUPABASE;
 const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
-let activeUser=null,authCheckId=0,busy=false;
+let activeUser=null,authCheckId=0,busy=false,currentLanguage="si";
+function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";}
+$("adminLanguageToggle").addEventListener("click",()=>setAdminLanguage(currentLanguage==="si"?"en":"si"));
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showMessage(id,message){$(id).textContent=message||"";}
 function showState(state){
@@ -9,7 +11,7 @@ function showState(state){
   $("dashboard").hidden=state!=="dashboard";
   $("accessDenied").hidden=state!=="denied";
 }
-function formatDate(value){const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const months=["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"];return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} · ${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;}
+function formatDate(value){const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const monthsSi=["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"],monthsEn=["January","February","March","April","May","June","July","August","September","October","November","December"];const months=currentLanguage==="en"?monthsEn:monthsSi;return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} · ${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;}
 async function checkAdmin(user){
   const checkId=++authCheckId;
   activeUser=user||null;
