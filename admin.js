@@ -2,7 +2,7 @@ const config=window.LANKA_MARKET_SUPABASE;
 const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
 let activeUser=null,authCheckId=0,busy=false,currentLanguage=window.lankaUiLanguage?window.lankaUiLanguage():"si";
-function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";}
+function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";const labels=language==="si"?{heading:"විකුණුම්කරුගේ අනන්‍යතාව පරීක්ෂා කිරීම",intro:"ලේඛන වෙනම පරීක්ෂා කර ඇති විකුණුම්කරුවන් පමණක් තහවුරු කරන්න. මෙහි ලේඛන upload නොකරන්න.",refresh:"නැවත පූරණය",empty:"පැතිකඩ කිසිවක් හමු වුණේ නැහැ."}:{heading:"Seller identity checks",intro:"Only verify sellers whose documents have been checked separately. Do not upload documents here.",refresh:"Refresh",empty:"No seller profiles found."};if($("sellerVerificationHeading"))$("sellerVerificationHeading").textContent=labels.heading;if($("sellerVerificationIntro"))$("sellerVerificationIntro").textContent=labels.intro;if($("refreshSellersButton"))$("refreshSellersButton").textContent=labels.refresh;if($("emptySellers"))$("emptySellers").textContent=labels.empty;}
 $("adminLanguageToggle").addEventListener("click",()=>setAdminLanguage(currentLanguage==="si"?"en":"si"));
 setAdminLanguage(currentLanguage);
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -61,6 +61,53 @@ async function loadPending(){
     </div>
   </article>`;
   }).join("");
+}
+async function loadSellers(){
+ showMessage("sellersMessage","");
+ $("sellerVerificationList").innerHTML="";
+ $("emptySellers").hidden=true;
+ const {data,error}=await client.from("profiles")
+  .select("id,display_name,phone,district,city,created_at,identity_verified,identity_verified_at")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){showMessage("sellersMessage",currentLanguage==="si"?"විකුණුම්කරුගේ තොරතුරු ලබාගැනීමට නොහැකි වුණා.":"Could not load seller profiles.");console.error("Seller profiles load failed:",error);return;}
+ if(!data||!data.length){$("emptySellers").hidden=false;return;}
+ $("sellerVerificationList").innerHTML=data.map(profile=>{
+  const verified=profile.identity_verified===true;
+  const location=[profile.city,profile.district].filter(Boolean).join(" · ");
+  const status=verified?(currentLanguage==="si"?"තහවුරු කර ඇත":"Verified"):(currentLanguage==="si"?"තහවුරු කර නැත":"Not verified");
+  const verifiedDate=profile.identity_verified_at?formatDate(profile.identity_verified_at):"";
+  return `<article class="listing seller-verification-card" data-seller-id="${escapeHtml(profile.id)}">
+   <div class="report-topline"><strong>${escapeHtml(profile.display_name||"Seller")}</strong><span class="report-status ${verified?"verified-status":"unverified-status"}">${status}</span></div>
+   <div class="listing-meta"><span>${escapeHtml(profile.phone|| (currentLanguage==="si"?"දුරකථන අංකයක් නැහැ":"No phone number"))}</span><span>${escapeHtml(location||"—")}</span><span>${escapeHtml(currentLanguage==="si"?"පැතිකඩ සෑදූ දිනය: ":"Profile created: ")}${escapeHtml(formatDate(profile.created_at))}</span>${verifiedDate?`<span>${escapeHtml(currentLanguage==="si"?"තහවුරු කළ දිනය: ":"Verified: ")}${escapeHtml(verifiedDate)}</span>`:""}</div>
+   <label class="report-note-label">${currentLanguage==="si"?"පරීක්ෂා කිරීමේ සටහන (පුද්ගලික හැඳුනුම් අංක ඇතුළත් නොකරන්න)":"Review note (do not enter personal ID numbers)"}<textarea data-verification-note rows="2" maxlength="500" placeholder="${currentLanguage==="si"?"ලේඛන පරීක්ෂා කළ ආකාරය කෙටියෙන් සටහන් කරන්න...":"Briefly record how the documents were checked..."}"></textarea></label>
+   <div class="listing-actions">
+    ${verified?`<button class="button reject" type="button" data-verification-action="unverify">${currentLanguage==="si"?"තහවුරු කිරීම ඉවත් කරන්න":"Remove verification"}</button>`:`<button class="button" type="button" data-verification-action="verify">${currentLanguage==="si"?"තහවුරු කළ ලෙස සලකුණු කරන්න":"Mark as verified"}</button>`}
+   </div>
+  </article>`;
+ }).join("");
+}
+async function setSellerVerification(card,action,button){
+ if(busy)return;
+ const note=card.querySelector("[data-verification-note]").value.trim();
+ if(action==="verify"&&note.length<5){showMessage("sellersMessage",currentLanguage==="si"?"තහවුරු කිරීමට පෙර ලේඛන පරීක්ෂා කළ ආකාරය සටහන් කරන්න.":"Add a short note describing how the documents were checked.");return;}
+ if(note.length>500){showMessage("sellersMessage",currentLanguage==="si"?"සටහන අක්ෂර 500කට අඩු විය යුතුයි.":"The note must be 500 characters or fewer.");return;}
+ busy=true;button.disabled=true;
+ showMessage("sellersMessage",currentLanguage==="si"?"වෙනස්කම සුරකිමින්...":"Saving verification status...");
+ try{
+  const {data,error}=await client.rpc("admin_set_seller_verification",{
+   target_user_id:card.dataset.sellerId,
+   mark_verified:action==="verify",
+   review_note:note
+  });
+  if(error)throw error;
+  if(data!==true)throw new Error("Verification update was not confirmed.");
+  showMessage("sellersMessage",action==="verify"?(currentLanguage==="si"?"විකුණුම්කරු තහවුරු කළා.":"Seller marked as verified."):(currentLanguage==="si"?"තහවුරු කිරීම ඉවත් කළා.":"Verification removed."));
+  await loadSellers();
+ }catch(error){
+  console.error("Seller verification update failed:",error);
+  showMessage("sellersMessage",currentLanguage==="si"?"තහවුරු කිරීම යාවත්කාලීන කළ නොහැකි වුණා. අවසර සහ දත්ත පරීක්ෂා කරන්න.":"Could not update verification. Check permissions and try again.");
+  button.disabled=false;
+ }finally{busy=false;}
 }
 const reportReasons={scam:"වංචාවක් / සැක සහිත ක්‍රියාවක්",misleading:"නොමඟ යවන තොරතුරු",prohibited:"අවසර නොලත් භාණ්ඩයක්",duplicate:"නැවත පළ කළ දැන්වීම",inappropriate:"නුසුදුසු අන්තර්ගතය",wrong_contact:"වැරදි සම්බන්ධතා තොරතුරු",other:"වෙනත්"};
 const reportStatuses={open:"විවෘතයි",reviewed:"පරීක්ෂා කළා",actioned:"ක්‍රියාමාර්ග ගත්තා",dismissed:"ප්‍රතික්ෂේප කළා"};
@@ -142,6 +189,11 @@ $("adminLoginForm").addEventListener("submit",async event=>{
     showMessage("loginMessage","පිවිසීමට නොහැකි වුණා. Email සහ Password පරීක්ෂා කරන්න.");
   }finally{$("loginButton").disabled=false;}
 });
+$("sellerVerificationList").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-verification-action]");if(!button)return;
+ const card=button.closest("[data-seller-id]");if(card)setSellerVerification(card,button.dataset.verificationAction,button);
+});
+$("refreshSellersButton").addEventListener("click",loadSellers);
 $("reportsList").addEventListener("click",event=>{
  const button=event.target.closest("button[data-report-action]");if(!button)return;
  const card=button.closest("[data-report-id]");if(card)handleReportAction(card.dataset.reportId,card.dataset.listingId,button.dataset.reportAction,card,button);
