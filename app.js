@@ -110,6 +110,7 @@ function setLanguage(language){
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=translations[language][el.dataset.i18n];if(v)el.innerHTML=v;});
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const v=translations[language][el.dataset.i18nPlaceholder];if(v)el.placeholder=v;});
   $("languageToggle").textContent=language==="si"?"EN":"සිං";renderListings();
+  if(currentUser&&!$("profileDialog").hidden)loadSellerVerificationPanel();
 }
 function setAuthUI(user){
   currentUser=user;
