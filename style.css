@@ -223,3 +223,8 @@ body.dialog-open{overflow:hidden}
 @media(max-width:420px){.seller-profile-card .seller-trust-stats{grid-template-columns:1fr!important}}
 
 .photo-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px}.photo-preview-item{display:grid;gap:5px;min-width:0;font-size:10px;overflow-wrap:anywhere}.photo-preview-item img{width:100%;height:90px;object-fit:cover;border-radius:8px;background:#f2f5f2}.details-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:8px 0 16px}.details-gallery .details-image{width:100%;height:190px;max-height:none;object-fit:cover;margin:0}@media(max-width:620px){.details-gallery{gap:6px}.details-gallery .details-image{height:125px}}
+
+.seller-verified-note{display:flex;flex-direction:column;gap:5px;margin:12px 0 0;padding-top:10px;border-top:1px solid #d1e5d5;font-size:11px;line-height:1.7;color:#245c36}
+.seller-verified-note strong{font-size:13px;color:#176334}
+.seller-profile-card .seller-verified-note{display:flex!important;flex-direction:column!important;gap:5px!important;margin:12px 0 0!important;padding-top:10px!important;border-top:1px solid #d1e5d5!important;font-size:12px!important;line-height:1.7!important;color:#245c36!important}
+.seller-profile-card .seller-verified-note strong{font-size:13px!important;color:#176334!important}
