@@ -195,6 +195,64 @@ async function loadOwnProfile(){
  if(createError)throw createError;
  return created;
 }
+async function loadSellerVerificationPanel(){
+ const status=$("sellerVerificationStatus"),form=$("sellerVerificationForm"),message=$("sellerVerificationMessage");
+ if(!currentUser||!supabaseClient)return;
+ message.textContent="";
+ status.textContent=currentLanguage==="si"?"තොරතුරු ලබාගනිමින්...":"Loading your verification status...";
+ form.hidden=true;
+ const {data,error}=await supabaseClient.from("seller_verification_requests")
+  .select("id,document_type,status,submitted_at,reviewed_at,admin_note")
+  .eq("seller_id",currentUser.id).order("submitted_at",{ascending:false}).limit(1).maybeSingle();
+ if(error){console.error("Seller verification status load failed:",error);status.textContent=currentLanguage==="si"?"තත්ත්වය ලබාගැනීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.":"Could not load verification status. Please try again.";return;}
+ if(data?.status==="pending"){
+  status.textContent=currentLanguage==="si"?"ඔබේ ලේඛන ලැබුණා. Admin පරීක්ෂා කරන තුරු රැඳී සිටින්න.":"Your documents were received. Please wait for Admin review.";
+  return;
+ }
+ if(data?.status==="approved"){
+  status.textContent=currentLanguage==="si"?"ඔබේ අනන්‍යතාව තහවුරු කර ඇත.":"Your identity has been verified.";
+  return;
+ }
+ if(data?.status==="rejected"){
+  status.textContent=(currentLanguage==="si"?"පෙර ඉදිරිපත් කළ ලේඛන පිළිගත්තේ නැහැ. හේතුව: ":"Your previous submission was not accepted. Reason: ")+(data.admin_note||"—");
+ }
+ form.hidden=false;
+}
+async function submitSellerVerification(event){
+ event.preventDefault();
+ if(!currentUser||!supabaseClient)return;
+ const files=Array.from($("verificationDocumentFiles").files||[]);
+ const message=$("sellerVerificationMessage"),button=$("verificationSubmitButton");
+ const allowed=["image/jpeg","image/png","image/webp","application/pdf"];
+ if(files.length<1||files.length>2){message.textContent=currentLanguage==="si"?"ලේඛන ගොනු 1ක් හෝ 2ක් තෝරන්න.":"Choose one or two document files.";return;}
+ if(files.some(file=>!allowed.includes(file.type)||file.size>5*1024*1024||file.size===0)){message.textContent=currentLanguage==="si"?"JPG, PNG, WEBP හෝ PDF ගොනු පමණක් තෝරන්න. එක් ගොනුවක් 5 MB ට අඩු විය යුතුයි.":"Use JPG, PNG, WEBP or PDF files. Each file must be 5 MB or smaller.";return;}
+ button.disabled=true;message.textContent=currentLanguage==="si"?"ලේඛන ආරක්ෂිතව යවමින්...":"Uploading documents securely...";
+ const requestFolder=currentUser.id+"/"+crypto.randomUUID();
+ const uploaded=[];
+ try{
+  for(const file of files){
+   const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=requestFolder+"/"+crypto.randomUUID()+"."+ext;
+   const {error}=await supabaseClient.storage.from("seller-verification-documents").upload(path,file,{contentType:file.type,cacheControl:"0",upsert:false});
+   if(error)throw error;
+   uploaded.push(path);
+  }
+  const {error:insertError}=await supabaseClient.from("seller_verification_requests").insert({
+   seller_id:currentUser.id,
+   document_type:$("verificationDocumentType").value,
+   storage_paths:uploaded,
+   status:"pending"
+  });
+  if(insertError)throw insertError;
+  $("sellerVerificationForm").reset();
+  message.textContent=currentLanguage==="si"?"ලේඛන Admin වෙත සාර්ථකව යැව්වා.":"Documents submitted to Admin successfully.";
+  await loadSellerVerificationPanel();
+ }catch(error){
+  console.error("Seller verification upload failed:",error);
+  if(uploaded.length){const {error:cleanupError}=await supabaseClient.storage.from("seller-verification-documents").remove(uploaded);if(cleanupError)console.error("Verification upload cleanup failed:",cleanupError);}
+  message.textContent=error.code==="23505"?(currentLanguage==="si"?"දැනටමත් පරීක්ෂාවට යොමු කළ ලේඛනයක් තිබෙනවා.":"You already have a pending verification request."):(currentLanguage==="si"?"ලේඛන යැවීමට නොහැකි වුණා. ගොනු පරීක්ෂා කර නැවත උත්සාහ කරන්න.":"Could not submit documents. Check the files and try again.");
+ }finally{button.disabled=false;}
+}
 async function openMyProfile(){
  if(!currentUser){setAuthMode(false);openDialog("authDialog");return;}
  $("profileMessage").textContent="පැතිකඩ ලබාගනිමින්...";
@@ -208,6 +266,7 @@ async function openMyProfile(){
   $("profileBio").value=p.bio||"";
   $("profileIsPublic").checked=!!p.is_public;
   $("profileMessage").textContent="";
+  await loadSellerVerificationPanel();
  }catch(error){console.error("Profile load error:",error);$("profileMessage").textContent="පැතිකඩ ලබාගැනීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";}
 }
 async function openSellerProfile(userId){
@@ -344,6 +403,7 @@ $("reportForm").addEventListener("submit",async event=>{
  closeDialog("reportDialog");showNotice("ඔබගේ වාර්තාව පරිපාලක පරීක්ෂාව සඳහා යොමු කළා.");
  activeReportListingId=null;
 });
+$("sellerVerificationForm").addEventListener("submit",submitSellerVerification);
 $("profileForm").addEventListener("submit",async event=>{
  event.preventDefault();if(!currentUser||!supabaseClient)return;
  const phone=$("profilePhone").value.trim();
