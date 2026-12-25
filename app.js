@@ -70,6 +70,7 @@ function setAuthUI(user){
   $("signedInEmail").textContent=user?.email||"";
 }
 function setAuthMode(signup){
+  $("otpForm").hidden=true;$("authForm").hidden=false;
   $("authForm").dataset.mode=signup?"signup":"login";
   $("authTitle").textContent=signup?"අලුත් ගිණුමක් සාදන්න":"ගිණුමට පිවිසෙන්න";
   $("authSubmit").textContent=signup?"ලියාපදිංචි වන්න":"පිවිසෙන්න";
@@ -104,6 +105,7 @@ $("authForm").addEventListener("submit",async e=>{
       if(error)throw error;
       if(data.session){setAuthUI(data.user);$("authMessage").textContent="ගිණුම සාර්ථකව සාදා ඇත.";}
       else{
+        $("authPassword").value="";
         pendingSignupEmail=email;
         $("authForm").hidden=true;$("authSwitch").hidden=true;$("otpForm").hidden=false;
         $("otpToken").value="";
