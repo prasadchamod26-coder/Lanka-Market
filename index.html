@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532d">
+  <meta name="description" content="Lanka Market - ශ්‍රී ලංකාවේ භාණ්ඩ මිලදී ගැනීමට සහ විකිණීමට පහසු online වෙළඳපොළ.">
+  <title>Lanka Market | ශ්‍රී ලංකාවේ Online වෙළඳපොළ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="Lanka Market home">
+        <span class="brand-mark">L</span>
+        <span>Lanka<span class="brand-light">Market</span><small>ශ්‍රී ලංකාවේ වෙළඳපොළ</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#categories" data-i18n="navCategories">කාණ්ඩ</a>
+        <a href="#listings" data-i18n="navExplore">දැන්වීම් බලන්න</a>
+        <a href="#how-it-works" data-i18n="navHow">භාවිතා කරන හැටි</a>
+      </nav>
+      <div class="header-actions">
+        <button class="language-btn" id="languageToggle" type="button" aria-label="Switch language">EN</button>
+        <button class="button button-primary header-post" id="postAdButton" type="button" data-i18n="postAd">+ දැන්වීමක් පළ කරන්න</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-content">
+        <span class="eyebrow" data-i18n="heroEyebrow">ශ්‍රී ලංකාව පුරා මිලදී ගන්න • විකුණන්න</span>
+        <h1 data-i18n="heroTitle">ඔබට අවශ්‍ය දේ<br><span>එකම තැනකින්.</span></h1>
+        <p data-i18n="heroText">වාහන, ඉඩම්, ඉලෙක්ට්‍රොනික උපකරණ සහ තවත් බොහෝ දේ — සරලව සොයාගන්න.</p>
+        <form class="search-panel" id="searchForm" role="search">
+          <label class="search-field">
+            <span class="sr-only" data-i18n="searchLabel">සොයන්න</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="ඔබ සොයන්නේ කුමක්ද?" data-i18n-placeholder="searchPlaceholder">
+          </label>
+          <label class="location-field">
+            <span aria-hidden="true">⌖</span>
+            <span class="sr-only" data-i18n="districtLabel">දිස්ත්‍රික්කය</span>
+            <select id="districtSelect" aria-label="District">
+              <option value="all" data-i18n="allSriLanka">මුළු ශ්‍රී ලංකාවම</option>
+              <option>Hambantota</option><option>Colombo</option><option>Gampaha</option><option>Galle</option><option>Matara</option><option>Kandy</option>
+            </select>
+          </label>
+          <button class="button button-dark search-button" type="submit" data-i18n="searchButton">සොයන්න</button>
+        </form>
+        <div class="hero-note"><span class="dot"></span><span data-i18n="freeNote">දැන්වීම් පළ කිරීම නොමිලේ</span></div>
+      </div>
+      <div class="hero-decoration decoration-one"></div>
+      <div class="hero-decoration decoration-two"></div>
+    </section>
+
+    <section class="section categories-section" id="categories">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow" data-i18n="browseEyebrow">සොයාගන්න</span><h2 data-i18n="categoryTitle">ප්‍රධාන කාණ්ඩ</h2></div>
+          <a class="text-link" href="#listings" data-i18n="allListings">සියලුම දැන්වීම් →</a>
+        </div>
+        <div class="category-grid" id="categoryGrid">
+          <button class="category-card active" data-category="all"><span class="category-icon">✦</span><span data-i18n="catAll">සියල්ල</span></button>
+          <button class="category-card" data-category="property"><span class="category-icon">⌂</span><span data-i18n="catProperty">ඉඩම් හා දේපළ</span></button>
+          <button class="category-card" data-category="vehicles"><span class="category-icon">▰</span><span data-i18n="catVehicles">වාහන</span></button>
+          <button class="category-card" data-category="electronics"><span class="category-icon">▣</span><span data-i18n="catElectronics">ඉලෙක්ට්‍රොනික</span></button>
+          <button class="category-card" data-category="home"><span class="category-icon">▤</span><span data-i18n="catHome">ගෘහ භාණ්ඩ</span></button>
+          <button class="category-card" data-category="fashion"><span class="category-icon">◇</span><span data-i18n="catFashion">ඇඳුම් හා විලාසිතා</span></button>
+          <button class="category-card" data-category="agriculture"><span class="category-icon">♧</span><span data-i18n="catAgriculture">කෘෂිකර්ම</span></button>
+          <button class="category-card" data-category="other"><span class="category-icon">＋</span><span data-i18n="catOther">වෙනත්</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section listings-section" id="listings">
+      <div class="container">
+        <div class="section-heading listings-heading">
+          <div><span class="eyebrow" data-i18n="freshEyebrow">වෙළඳපොළ</span><h2 data-i18n="latestTitle">අලුත්ම දැන්වීම්</h2><p class="section-subtitle" id="resultCount">උදාහරණ දැන්වීම් 8ක්</p></div>
+          <label class="sort-control"><span data-i18n="sortLabel">පිළිවෙළ</span>
+            <select id="sortSelect"><option value="newest" data-i18n="sortNewest">අලුත්ම පළකිරීම්</option><option value="price-low" data-i18n="sortLow">අඩුම මිල</option><option value="price-high" data-i18n="sortHigh">වැඩිම මිල</option></select>
+          </label>
+        </div>
+        <div class="listing-grid" id="listingGrid" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3 data-i18n="emptyTitle">දැන්වීම් හමු වුණේ නැහැ</h3><p data-i18n="emptyText">වෙනත් වචනයක් හෝ කාණ්ඩයක් භාවිතා කර සොයන්න.</p><button class="button button-outline" id="resetFilters" data-i18n="resetButton">සියල්ල පෙන්වන්න</button></div>
+        <p class="demo-disclaimer" data-i18n="demoDisclaimer">මෙහි දැක්වෙන්නේ වෙබ් අඩවියේ ආකෘතිය පෙන්වීමට එක් කළ උදාහරණ දැන්වීම් පමණි.</p>
+      </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="container how-inner">
+        <div><span class="eyebrow" data-i18n="simpleEyebrow">සරලයි • පහසුයි</span><h2 data-i18n="howTitle">Lanka Market භාවිතා කරන්නේ මෙහෙමයි</h2></div>
+        <div class="how-steps">
+          <article><span>01</span><h3 data-i18n="stepOneTitle">සොයන්න</h3><p data-i18n="stepOneText">ඔබට අවශ්‍ය භාණ්ඩය හෝ සේවාව සොයාගන්න.</p></article>
+          <article><span>02</span><h3 data-i18n="stepTwoTitle">තොරතුරු බලන්න</h3><p data-i18n="stepTwoText">දැන්වීමේ විස්තර සහ ස්ථානය පරීක්ෂා කරන්න.</p></article>
+          <article><span>03</span><h3 data-i18n="stepThreeTitle">විකුණුම්කරු අමතන්න</h3><p data-i18n="stepThreeText">විකුණුම්කරු සමඟ සෘජුව සම්බන්ධ වන්න.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner"><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>Lanka<span class="brand-light">Market</span><small data-i18n="footerTag">ශ්‍රී ලංකාවේ වෙළඳපොළ</small></span></a><p>© <span id="currentYear"></span> Lanka Market. <span data-i18n="footerRights">සියලු හිමිකම් ඇවිරිණි.</span></p><span class="footer-note" data-i18n="footerNote">ආරක්ෂිතව ගනුදෙනු කරන්න.</span></div>
+  </footer>
+
+  <div class="notice" id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
