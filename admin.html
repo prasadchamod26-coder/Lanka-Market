@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14532d">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin | Lanka Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="brand" href="index.html"><span class="brand-mark">L</span><span>Lanka<span class="brand-light">Market</span><small>පරිපාලක පුවරුව</small></span></a>
+    <a class="back-link" href="index.html">වෙබ් අඩවියට ආපසු</a>
+  </header>
+  <main class="admin-main">
+    <section class="intro">
+      <span class="eyebrow">LANKA MARKET · ADMIN</span>
+      <h1>දැන්වීම් පරීක්ෂාව</h1>
+      <p>පරිශීලකයන් ඉදිරිපත් කළ දැන්වීම් පරීක්ෂා කර අනුමත කිරීම හෝ ප්‍රතික්ෂේප කිරීම.</p>
+    </section>
+    <section class="panel" id="loginPanel">
+      <h2>පරිපාලක ගිණුමට පිවිසෙන්න</h2>
+      <p class="muted">අවසර ලත් පරිපාලක ගිණුමක් පමණක් මෙම පුවරුව භාවිතා කළ හැක.</p>
+      <form id="adminLoginForm" class="login-form">
+        <label>විද්‍යුත් තැපෑල<input id="adminEmail" type="email" required autocomplete="username"></label>
+        <label>මුරපදය<input id="adminPassword" type="password" required autocomplete="current-password"></label>
+        <button class="button" id="loginButton" type="submit">පිවිසෙන්න</button>
+      </form>
+      <p class="message" id="loginMessage" role="status"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="toolbar">
+        <div><h2>අනුමැතිය බලාපොරොත්තුවෙන්</h2><p class="muted" id="adminIdentity"></p></div>
+        <div class="toolbar-actions"><button class="button secondary" id="refreshButton" type="button">නැවත පූරණය</button><button class="button secondary" id="logoutButton" type="button">පිටවන්න</button></div>
+      </div>
+      <p class="message" id="dashboardMessage" role="status"></p>
+      <div id="pendingList" class="pending-list"></div>
+      <div id="emptyPending" class="empty" hidden>දැනට අනුමැතිය බලාපොරොත්තුවෙන් දැන්වීම් නැහැ.</div>
+    </section>
+    <section class="panel warning" id="accessDenied" hidden>
+      <h2>ප්‍රවේශය අවසර නැත</h2>
+      <p>මෙම ගිණුමට Lanka Market පරිපාලක අවසරය ලබා දී නැහැ. පරිපාලකයා විසින් අවසර ලබා දිය යුතුයි.</p>
+      <button class="button secondary" id="deniedLogout" type="button">වෙනත් ගිණුමකින් පිවිසීමට පිටවන්න</button>
+    </section>
+  </main>
+  <footer>© <span id="year"></span> Lanka Market · ආරක්ෂිතව ගනුදෙනු කරන්න.</footer>
+</body>
+</html>
