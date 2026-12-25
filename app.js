@@ -25,7 +25,7 @@ function formatPrice(value){return "Rs. "+new Intl.NumberFormat("en-LK").format(
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function showNotice(message){const n=$("notice");n.textContent=message;n.classList.add("show");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove("show"),3500);}
 function openDialog(id){$(id).hidden=false;document.body.classList.add("dialog-open");}
-function closeDialog(id){$(id).hidden=true;if($("authDialog").hidden&&$("listingDialog").hidden)document.body.classList.remove("dialog-open");}
+function closeDialog(id){$(id).hidden=true;if(!document.querySelector(".dialog-backdrop:not([hidden])"))document.body.classList.remove("dialog-open");}
 function relativeTime(date){const days=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/86400000));return days===0?"අද":days===1?"ඊයේ":`දින ${days}කට පෙර`;}
 
 function listingImageUrl(item){return item.image_path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";}
@@ -75,6 +75,28 @@ function setAuthUI(user){
   $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("otpForm").hidden=true;$("accountActions").hidden=!user;
   $("signedInEmail").textContent=user?.email||"";
 }
+let dashboardListings=[];
+async function loadMyListings(){
+ if(!currentUser||!supabaseClient)return;
+ $("myListingsContent").innerHTML='<p class="dashboard-loading">දැන්වීම් ලබාගනිමින්...</p>';$("dashboardMessage").textContent="";
+ const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,district,city,contact_phone,image_path,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(error){console.error("My listings load error:",error);$("myListingsContent").innerHTML='<p class="dashboard-error">දැන්වීම් ලබාගැනීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.</p>';return;}
+ const items=data||[];dashboardListings=items;
+ const counts={pending:0,active:0,rejected:0,sold:0};items.forEach(item=>{if(counts[item.status]!==undefined)counts[item.status]++;});
+ $("myListingsSummary").innerHTML='<div><strong>'+items.length+'</strong><span>මුළු දැන්වීම්</span></div><div><strong>'+counts.pending+'</strong><span>පරීක්ෂාවේ</span></div><div><strong>'+counts.active+'</strong><span>සක්‍රිය</span></div><div><strong>'+counts.rejected+'</strong><span>ප්‍රතික්ෂේප</span></div>';
+ if(!items.length){$("myListingsContent").innerHTML='<div class="dashboard-empty"><strong>ඔබ තවම දැන්වීමක් පළ කර නැහැ.</strong><p>ඔබගේ පළමු දැන්වීම දැන්ම පළ කරන්න.</p></div>';return;}
+ const labels={pending:"පරීක්ෂාවෙහි",active:"සක්‍රිය",rejected:"ප්‍රතික්ෂේපිත",sold:"විකිණී අවසන්"};
+ $("myListingsContent").innerHTML=items.map(item=>{
+  const editable=["pending","active","rejected"].includes(item.status);
+  return '<article class="my-listing-row"><div class="my-listing-info"><strong>'+escapeHtml(item.title)+'</strong><span>'+formatPrice(Number(item.price))+' · '+escapeHtml(item.district)+' · '+escapeHtml(item.city)+'</span><span class="listing-status status-'+escapeHtml(item.status)+'">'+(labels[item.status]||escapeHtml(item.status))+'</span>'+(item.status==="active"?'<small>සංස්කරණය කළහොත් නැවත Admin අනුමැතිය අවශ්‍ය වේ.</small>':"")+'</div><div class="my-listing-actions">'+(editable?'<button class="button button-outline" type="button" data-edit-listing="'+escapeHtml(item.id)+'">සංස්කරණය</button>':"")+'<button class="button button-danger" type="button" data-delete-listing="'+escapeHtml(item.id)+'">මකන්න</button></div></article>';
+ }).join("");
+}
+function openEditListing(id){
+ const item=dashboardListings.find(x=>String(x.id)===String(id));if(!item||!["pending","active","rejected"].includes(item.status))return;
+ $("editListingId").value=item.id;$("editListingTitle").value=item.title;$("editListingDescription").value=item.description;$("editListingPrice").value=item.price;$("editListingCategory").value=item.category;$("editListingDistrict").value=item.district;$("editListingCity").value=item.city;$("editListingPhone").value=item.contact_phone;$("editListingMessage").textContent="";
+ closeDialog("dashboardDialog");openDialog("editListingDialog");
+}
+async function showMyListings(){if(!currentUser){setAuthMode(false);openDialog("authDialog");return;}openDialog("dashboardDialog");await loadMyListings();}
 function setAuthMode(signup){
   $("otpForm").hidden=true;$("authForm").hidden=false;
   $("authForm").dataset.mode=signup?"signup":"login";
@@ -157,6 +179,27 @@ $("otpBack").addEventListener("click",()=>{
   $("otpForm").hidden=true;$("authForm").hidden=false;$("authSwitch").hidden=false;
   $("authTitle").textContent="ගිණුමට පිවිසෙන්න";$("authHelp").textContent="ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
   $("authMessage").textContent="";pendingSignupEmail="";
+});
+$("myListingsButton").addEventListener("click",showMyListings);
+$("myListingsContent").addEventListener("click",async event=>{
+ const edit=event.target.closest("[data-edit-listing]");if(edit){openEditListing(edit.dataset.editListing);return;}
+ const remove=event.target.closest("[data-delete-listing]");if(!remove)return;
+ const item=dashboardListings.find(x=>String(x.id)===String(remove.dataset.deleteListing));if(!item)return;
+ if(!window.confirm("මෙම දැන්වීම ස්ථිරවම මකා දමන්නද?"))return;
+ remove.disabled=true;
+ const {data,error}=await supabaseClient.from("listings").delete().eq("id",item.id).eq("user_id",currentUser.id).select("id").single();
+ if(error||!data){console.error("Listing delete failed:",error);$("dashboardMessage").textContent="දැන්වීම මකා දැමීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";remove.disabled=false;return;}
+ if(item.image_path){const {error:imageError}=await supabaseClient.storage.from("listing-images").remove([item.image_path]);if(imageError)console.error("Listing image cleanup failed:",imageError);}
+ $("dashboardMessage").textContent="දැන්වීම මකා දැමුවා.";await loadMyListings();await loadLiveListings();
+});
+$("editListingForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser)return;
+ const id=$("editListingId").value,submit=$("editListingSubmit");submit.disabled=true;$("editListingMessage").textContent="වෙනස්කම් සුරකිමින්...";
+ const payload={title:$("editListingTitle").value.trim(),description:$("editListingDescription").value.trim(),price:Number($("editListingPrice").value),category:$("editListingCategory").value,district:$("editListingDistrict").value,city:$("editListingCity").value.trim(),contact_phone:$("editListingPhone").value.trim(),status:"pending",updated_at:new Date().toISOString()};
+ const {data,error}=await supabaseClient.from("listings").update(payload).eq("id",id).eq("user_id",currentUser.id).select("id").single();
+ submit.disabled=false;
+ if(error||!data){console.error("Listing update failed:",error);$("editListingMessage").textContent="වෙනස්කම් සුරැකීමට නොහැකි වුණා. දත්ත පරීක්ෂා කර නැවත උත්සාහ කරන්න.";return;}
+ closeDialog("editListingDialog");showNotice("වෙනස්කම් සුරැකුණා. දැන්වීම නැවත Admin පරීක්ෂාවට යොමු කළා.");await loadLiveListings();await showMyListings();
 });
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
 let listingPreviewUrl="";
