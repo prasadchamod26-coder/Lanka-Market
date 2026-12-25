@@ -122,6 +122,12 @@
         <label>මුරපදය<input id="authPassword" type="password" minlength="8" required autocomplete="current-password"></label>
         <button class="button button-primary" id="authSubmit" type="submit">පිවිසෙන්න</button>
       </form>
+      <form id="otpForm" class="dialog-form" hidden>
+        <label>විද්‍යුත් තැපෑලට ලැබුණු ඉලක්කම් 6ක කේතය<input id="otpToken" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
+        <button class="button button-primary" id="otpSubmit" type="submit">කේතය තහවුරු කරන්න</button>
+        <button class="button button-outline" id="otpResend" type="button">නැවත කේතයක් එවන්න</button>
+        <button class="dialog-switch" id="otpBack" type="button">ආපසු යන්න</button>
+      </form>
       <button class="dialog-switch" id="authSwitch" type="button">ගිණුමක් නැද්ද? ලියාපදිංචි වන්න</button>
       <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
       <p class="dialog-message" id="authMessage" role="status"></p>
