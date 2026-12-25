@@ -38,18 +38,22 @@ function renderListings(){
   if(sortSelect.value==="price-low")items.sort((a,b)=>a.price-b.price);
   if(sortSelect.value==="price-high")items.sort((a,b)=>b.price-a.price);
   if(sortSelect.value==="newest")items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  grid.innerHTML=items.map(item=>`<article class="listing-card">
-    <div class="listing-art" data-category="${escapeHtml(item.category)}" aria-label="Listing illustration"><span class="sample-tag">${item.sample?"උදාහරණය":"සැබෑ දැන්වීම"}</span><span aria-hidden="true">${item.icon||"📦"}</span></div>
+  grid.innerHTML=items.map(item=>{
+    const imageUrl=item.image_path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";
+    const visual=imageUrl?`<img class="listing-photo" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">`:`<span aria-hidden="true">${item.icon||"📦"}</span>`;
+    return `<article class="listing-card">
+    <div class="listing-art" data-category="${escapeHtml(item.category)}" aria-label="Listing image"><span class="sample-tag">${item.sample?"උදාහරණය":"සැබෑ දැන්වීම"}</span>${visual}</div>
     <div class="listing-body"><h3 class="listing-title">${escapeHtml(item.title)}</h3><div class="listing-price">${formatPrice(item.price)}</div>
     <div class="listing-meta"><span>⌖ ${escapeHtml(item.place)}</span><span>${escapeHtml(item.time)}</span></div>
     ${item.sample?"":`<a class="seller-contact" href="tel:${encodeURIComponent(item.contact_phone)}">විකුණුම්කරු අමතන්න · ${escapeHtml(item.contact_phone)}</a>`}
-    </div></article>`).join("");
+    </div></article>`;
+  }).join("");
   resultCount.textContent=currentLanguage==="si"?`සැබෑ දැන්වීම් ${liveListings.length}ක් • උදාහරණ ${items.filter(x=>x.sample).length}ක්`:`${liveListings.length} live listings • ${items.filter(x=>x.sample).length} samples shown`;
   emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
 }
 async function loadLiveListings(){
   if(!supabaseClient){showNotice("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.");return;}
-  const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,district,city,contact_phone,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,district,city,contact_phone,image_path,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
   if(error){console.error("Listing load error:",error);return;}
   liveListings=(data||[]).map(x=>({...x,price:Number(x.price),place:x.city,time:relativeTime(x.created_at),sample:false}));
   renderListings();
@@ -151,24 +155,42 @@ $("otpBack").addEventListener("click",()=>{
   $("authMessage").textContent="";pendingSignupEmail="";
 });
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
+let listingPreviewUrl="";
+$("listingImage").addEventListener("change",()=>{
+  const file=$("listingImage").files?.[0];
+  if(listingPreviewUrl)URL.revokeObjectURL(listingPreviewUrl);
+  listingPreviewUrl="";$("listingImagePreview").hidden=true;
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+    $("listingImage").value="";$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූපයක් පමණක් තෝරන්න. උපරිම ප්‍රමාණය 5 MB.";return;
+  }
+  listingPreviewUrl=URL.createObjectURL(file);$("listingImagePreviewImg").src=listingPreviewUrl;
+  $("listingImagePreviewName").textContent=file.name;$("listingImagePreview").hidden=false;$("listingMessage").textContent="";
+});
 $("listingForm").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}
   if(!supabaseClient){$("listingMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ. කරුණාකර පසුව නැවත උත්සාහ කරන්න.";return;}
-  const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),status:"pending"};
-  $("listingSubmit").disabled=true;
-  $("listingMessage").textContent="දැන්වීම යොමු කරමින්...";
+  const file=$("listingImage").files?.[0]||null;
+  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූපයක් පමණක් තෝරන්න. උපරිම ප්‍රමාණය 5 MB.";return;}
+  $("listingSubmit").disabled=true;$("listingMessage").textContent=file?"ඡායාරූපය Upload කර දැන්වීම යොමු කරමින්...":"දැන්වීම යොමු කරමින්...";
+  let uploadedPath=null;
   try{
-    const {error}=await supabaseClient.from("listings").insert(payload);
-    if(error)throw error;
-    $("listingForm").reset();
-    $("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු ප්‍රසිද්ධ වෙයි.";
+    if(file){
+      const extension=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+      uploadedPath=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
+      const {error:uploadError}=await supabaseClient.storage.from("listing-images").upload(uploadedPath,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+      if(uploadError)throw uploadError;
+    }
+    const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),image_path:uploadedPath,status:"pending"};
+    const {error}=await supabaseClient.from("listings").insert(payload);if(error)throw error;
+    $("listingForm").reset();$("listingImagePreview").hidden=true;
+    if(listingPreviewUrl){URL.revokeObjectURL(listingPreviewUrl);listingPreviewUrl="";}
+    $("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු වෙබ් අඩවියේ පෙන්වයි.";
   }catch(err){
-    console.error("Listing submission failed:",err);
-    $("listingMessage").textContent="දැන්වීම යොමු කිරීමට නොහැකි වුණා. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.";
-  }finally{
-    $("listingSubmit").disabled=false;
-  }
+    if(uploadedPath){const {error:removeError}=await supabaseClient.storage.from("listing-images").remove([uploadedPath]);if(removeError)console.error("Image cleanup failed:",removeError);}
+    console.error("Listing submission failed:",err);$("listingMessage").textContent="දැන්වීම යොමු කිරීමට නොහැකි වුණා. ඡායාරූපයේ ප්‍රමාණය සහ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.";
+  }finally{$("listingSubmit").disabled=false;}
 });
 if(supabaseClient){
   supabaseClient.auth.getSession().then(({data})=>setAuthUI(data.session?.user||null));
