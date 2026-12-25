@@ -186,3 +186,19 @@ body.dialog-open{overflow:hidden}
 .favorite-item-actions{display:flex;gap:7px;flex-wrap:wrap}
 .favorite-item-actions .button{padding:8px 10px;font-size:11px}
 @media(max-width:620px){.favorite-item{align-items:flex-start;padding:9px;gap:9px}.favorite-thumb{width:68px;height:68px;flex-basis:68px}.favorite-item-actions .button{flex:1 1 auto}}
+
+
+/* Phase 10: buyer and seller safety guidance */
+.footer-safety-button{border:1px solid #789783;border-radius:9px;background:transparent;color:#e4f0e6;padding:8px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.footer-safety-button:hover{background:#214a30}
+.safety-guide-card{max-width:680px}
+.safety-guide-section{padding:12px 14px;margin:12px 0;border:1px solid #e3ebe4;border-radius:12px;background:#f8fbf8}
+.safety-guide-section h3{margin:0 0 7px;color:#14532d;font-size:14px}
+.safety-guide-section ul{margin:0;padding-left:20px}
+.safety-guide-section li,.safety-guide-section p{margin:6px 0;color:#47564c;font-size:12px;line-height:1.7}
+.safety-limit-note{padding:11px 13px;border-left:3px solid #b7791f;background:#fffbeb;color:#76551c;font-size:11px;line-height:1.7}
+.details-safety-warning{padding:12px 14px;margin:10px 0 15px;border:1px solid #f0d8a8;border-radius:11px;background:#fffbeb}
+.details-safety-warning strong{color:#865b16;font-size:12px}
+.details-safety-warning p{margin:4px 0 7px;color:#76551c;font-size:11px;line-height:1.6}
+.safety-inline-link{border:0;background:transparent;color:#14532d;font-size:11px;font-weight:800;padding:3px 0;text-decoration:underline;cursor:pointer}
+@media(max-width:620px){.footer-safety-button{padding:7px 8px;font-size:10px}.safety-guide-card{padding:24px 16px}.safety-guide-section{padding:10px}.safety-guide-section li,.safety-guide-section p{font-size:11px}}
