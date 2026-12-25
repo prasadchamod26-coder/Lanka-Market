@@ -127,6 +127,17 @@
         <label>විද්‍යුත් තැපෑල<input id="authEmail" type="email" required autocomplete="email"></label>
         <label>මුරපදය<input id="authPassword" type="password" minlength="8" required autocomplete="current-password"></label>
         <button class="button button-primary" id="authSubmit" type="submit">පිවිසෙන්න</button>
+        <button class="dialog-switch" id="authForgotPassword" type="button" hidden>මුරපදය අමතකද?</button>
+      </form>
+      <form id="resetRequestForm" class="dialog-form" hidden>
+        <label id="resetEmailLabel">විද්‍යුත් තැපෑල<input id="resetEmail" type="email" required autocomplete="email"></label>
+        <button class="button button-primary" id="resetRequestSubmit" type="submit">මුරපදය නැවත සකස් කිරීමේ සබැඳිය එවන්න</button>
+        <button class="dialog-switch" id="resetRequestBack" type="button">ආපසු යන්න</button>
+      </form>
+      <form id="passwordRecoveryForm" class="dialog-form" hidden>
+        <label id="recoveryPasswordLabel">අලුත් මුරපදය<input id="recoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label id="recoveryConfirmLabel">අලුත් මුරපදය නැවත ඇතුළත් කරන්න<input id="recoveryPasswordConfirm" type="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="button button-primary" id="recoverySubmit" type="submit">අලුත් මුරපදය සුරකින්න</button>
       </form>
       <form id="otpForm" class="dialog-form" hidden>
         <label>විද්‍යුත් තැපෑලට ලැබුණු ඉලක්කම් 8ක කේතය<input id="otpToken" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" minlength="8" maxlength="8" required></label>
