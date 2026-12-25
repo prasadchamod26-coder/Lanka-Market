@@ -66,7 +66,7 @@ async function loadReports(){
  $("reportsList").innerHTML="";$("emptyReports").hidden=true;
  const {data,error}=await client.from("listing_reports")
   .select("id,listing_id,reporter_id,reason,details,status,admin_note,created_at,listings(title,price,district,city)")
-  .order("created_at",{ascending:false}).limit(100);
+  .eq("status","open").order("created_at",{ascending:false}).limit(100);
  if(error){showMessage("reportsMessage","වාර්තා ලබාගැනීමට නොහැකි වුණා.");console.error("Reports load failed:",error);return;}
  if(!data.length){$("emptyReports").hidden=false;return;}
  $("reportsList").innerHTML=data.map(r=>{
