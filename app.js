@@ -427,7 +427,7 @@ $("resetOtpForm").addEventListener("submit",async event=>{
   const token=$("resetOtpToken").value.trim();
   const password=$("resetOtpPassword").value;
   const confirm=$("resetOtpPasswordConfirm").value;
-  if(!/^\\d{6}$/.test(token)){$("authMessage").textContent=authCopy("ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.","Enter the 6-digit code.");return;}
+  if(!/^\d{6}$/.test(token)){$("authMessage").textContent=authCopy("ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.","Enter the 6-digit code.");return;}
   if(password.length<8){$("authMessage").textContent=authCopy("මුරපදය අවම වශයෙන් අකුරු 8ක් විය යුතුයි.","The password must be at least 8 characters.");return;}
   if(password!==confirm){$("authMessage").textContent=authCopy("මුරපද දෙක ගැළපෙන්නේ නැහැ.","The passwords do not match.");return;}
   const submit=$("resetOtpSubmit");submit.disabled=true;
