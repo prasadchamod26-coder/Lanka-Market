@@ -44,13 +44,24 @@ function renderListings(){
  resultCount.textContent=currentLanguage==="si"?`ප්‍රතිඵල ${items.length}ක් • සැබෑ ${realCount}ක් • උදාහරණ ${sampleCount}ක්`:`${items.length} results • ${realCount} real • ${sampleCount} samples`;
  emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
 }
+let activeReportListingId=null;
+function openReportDialog(listingId){
+ const item=liveListings.find(x=>String(x.id)===String(listingId));
+ if(!item||!item.user_id||item.user_id===currentUser?.id)return;
+ if(!currentUser){
+  $("authMessage").textContent="දැන්වීමක් වාර්තා කිරීමට මුලින් ගිණුමට පිවිසෙන්න.";
+  setAuthMode(false);openDialog("authDialog");return;
+ }
+ activeReportListingId=item.id;$("reportForm").reset();$("reportMessage").textContent="";
+ openDialog("reportDialog");
+}
 function openListingDetails(id){
  const item=[...liveListings,...sampleListings].find(x=>String(x.id)===String(id));if(!item)return;
  const url=listingImageUrl(item),phone=String(item.contact_phone||"").replace(/[^0-9]/g,""),wa=phone?(phone.startsWith("0")?"94"+phone.slice(1):phone):"";
  const related=[...liveListings,...sampleListings].filter(x=>String(x.id)!==String(item.id)&&x.category===item.category).slice(0,3);
  const image=url?'<img class="details-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(item.title)+'">':'<div class="details-placeholder">'+escapeHtml(item.icon||"📦")+'</div>';
  const contacts=(phone?'<a class="detail-contact-button" href="tel:'+escapeHtml(phone)+'">📞 දුරකථනයෙන් අමතන්න</a>':"")+(wa?'<a class="detail-contact-button whatsapp-button" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp පණිවිඩයක් යවන්න</a>':"");
- $("detailsContent").innerHTML=image+(item.user_id?'<button class="button button-outline seller-profile-button" type="button" data-seller-profile="'+escapeHtml(item.user_id)+'">විකුණුම්කරුගේ පැතිකඩ බලන්න</button>':"")+'<span class="eyebrow">'+(item.sample?"උදාහරණ දැන්වීම":"සැබෑ දැන්වීම")+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>දැන්වීමේ විස්තර</h3><p>'+escapeHtml(item.description||"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.")+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.</p>')+(related.length?'<section class="related-listings"><h3>අදාළ වෙනත් දැන්වීම්</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
+ $("detailsContent").innerHTML=image+(item.user_id?'<div class="details-action-row"><button class="button button-outline seller-profile-button" type="button" data-seller-profile="'+escapeHtml(item.user_id)+'">විකුණුම්කරුගේ පැතිකඩ බලන්න</button>'+(currentUser&&currentUser.id!==item.user_id?'<button class="button button-report" type="button" data-report-listing="'+escapeHtml(item.id)+'">වාර්තා කරන්න</button>':"")+'</div>':"")+'<span class="eyebrow">'+(item.sample?"උදාහරණ දැන්වීම":"සැබෑ දැන්වීම")+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>දැන්වීමේ විස්තර</h3><p>'+escapeHtml(item.description||"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.")+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.</p>')+(related.length?'<section class="related-listings"><h3>අදාළ වෙනත් දැන්වීම්</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
  openDialog("detailsDialog");
 }
 async function loadLiveListings(){
@@ -152,7 +163,7 @@ function setAuthMode(signup){
 }
 
 grid.addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
-$("detailsContent").addEventListener("click",event=>{const seller=event.target.closest("[data-seller-profile]");if(seller){openSellerProfile(seller.dataset.sellerProfile);return;}const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
+$("detailsContent").addEventListener("click",event=>{const seller=event.target.closest("[data-seller-profile]");if(seller){openSellerProfile(seller.dataset.sellerProfile);return;}const report=event.target.closest("[data-report-listing]");if(report){openReportDialog(report.dataset.reportListing);return;}const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
 $("sellerProfileContent").addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
 $("categoryGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-category]");if(!button)return;
@@ -227,6 +238,23 @@ $("otpBack").addEventListener("click",()=>{
 $("myListingsButton").addEventListener("click",showMyListings);
 $("myProfileButton").addEventListener("click",openMyProfile);
 $("dashboardProfileButton").addEventListener("click",()=>{closeDialog("dashboardDialog");openMyProfile();});
+$("reportForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!currentUser||!activeReportListingId||!supabaseClient)return;
+ const submit=$("reportSubmit");submit.disabled=true;$("reportMessage").textContent="වාර්තාව යවමින්...";
+ const {error}=await supabaseClient.from("listing_reports").insert({
+  listing_id:activeReportListingId,reporter_id:currentUser.id,
+  reason:$("reportReason").value,details:$("reportDetails").value.trim()
+ });
+ submit.disabled=false;
+ if(error){
+  console.error("Listing report submit failed:",error);
+  $("reportMessage").textContent=error.code==="23505"?"ඔබ මෙම දැන්වීම දැනටමත් වාර්තා කර තිබෙනවා.":"වාර්තාව යැවීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";
+  return;
+ }
+ closeDialog("reportDialog");showNotice("ඔබගේ වාර්තාව පරිපාලක පරීක්ෂාව සඳහා යොමු කළා.");
+ activeReportListingId=null;
+});
 $("profileForm").addEventListener("submit",async event=>{
  event.preventDefault();if(!currentUser||!supabaseClient)return;
  const phone=$("profilePhone").value.trim();
