@@ -24,6 +24,7 @@ async function checkAdmin(user){
     $("adminIdentity").textContent=user.email||"";
     showState("dashboard");
     await loadPending();
+    await loadReports();
   }catch(error){
     if(checkId===authCheckId)showMessage("loginMessage","අවසරය පරීක්ෂා කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
     console.error("Admin authorization check failed:",error);
@@ -57,6 +58,52 @@ async function loadPending(){
     </div>
   </article>`;
   }).join("");
+}
+const reportReasons={scam:"වංචාවක් / සැක සහිත ක්‍රියාවක්",misleading:"නොමඟ යවන තොරතුරු",prohibited:"අවසර නොලත් භාණ්ඩයක්",duplicate:"නැවත පළ කළ දැන්වීම",inappropriate:"නුසුදුසු අන්තර්ගතය",wrong_contact:"වැරදි සම්බන්ධතා තොරතුරු",other:"වෙනත්"};
+const reportStatuses={open:"විවෘතයි",reviewed:"පරීක්ෂා කළා",actioned:"ක්‍රියාමාර්ග ගත්තා",dismissed:"ප්‍රතික්ෂේප කළා"};
+async function loadReports(){
+ showMessage("reportsMessage","");
+ $("reportsList").innerHTML="";$("emptyReports").hidden=true;
+ const {data,error}=await client.from("listing_reports")
+  .select("id,listing_id,reporter_id,reason,details,status,admin_note,created_at,listings(title,price,district,city)")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){showMessage("reportsMessage","වාර්තා ලබාගැනීමට නොහැකි වුණා.");console.error("Reports load failed:",error);return;}
+ if(!data.length){$("emptyReports").hidden=false;return;}
+ $("reportsList").innerHTML=data.map(r=>{
+  const l=r.listings||{};
+  return `<article class="listing report-card" data-report-id="${escapeHtml(r.id)}" data-listing-id="${escapeHtml(r.listing_id)}">
+   <div class="report-topline"><strong>${escapeHtml(l.title||"දැන්වීම")}</strong><span class="report-status">${escapeHtml(reportStatuses[r.status]||r.status)}</span></div>
+   <div class="listing-meta"><span>හේතුව: ${escapeHtml(reportReasons[r.reason]||r.reason)}</span><span>මිල: Rs. ${new Intl.NumberFormat("en-LK").format(Number(l.price||0))}</span><span>${escapeHtml(l.district||"")} · ${escapeHtml(l.city||"")}</span><span>${escapeHtml(formatDate(r.created_at))}</span></div>
+   <p class="listing-description">${escapeHtml(r.details||"අමතර විස්තර නැහැ.")}</p>
+   <label class="report-note-label">Admin සටහන<textarea data-report-note rows="2" maxlength="1000">${escapeHtml(r.admin_note||"")}</textarea></label>
+   <div class="listing-actions report-actions">
+    <button class="button secondary" type="button" data-report-action="reviewed">පරීක්ෂා කළා ලෙස සලකුණු කරන්න</button>
+    <button class="button reject" type="button" data-report-action="dismissed">වාර්තාව ඉවත දමන්න</button>
+    <button class="button remove-listing" type="button" data-report-action="actioned">දැන්වීම ඉවත් කරන්න</button>
+   </div>
+  </article>`;
+ }).join("");
+}
+async function handleReportAction(reportId,listingId,action,card,button){
+ if(busy)return;busy=true;button.disabled=true;
+ showMessage("reportsMessage","වාර්තාව යාවත්කාලීන කරමින්...");
+ try{
+  const note=card.querySelector("[data-report-note]").value.trim();
+  if(action==="actioned"){
+   const {error:listingError}=await client.from("listings").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",listingId);
+   if(listingError)throw listingError;
+  }
+  const {data,error}=await client.from("listing_reports").update({
+   status:action,admin_note:note,reviewed_by:activeUser.id,reviewed_at:new Date().toISOString()
+  }).eq("id",reportId).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("Report was not updated.");
+  showMessage("reportsMessage",action==="actioned"?"දැන්වීම ඉවත් කර වාර්තාව සටහන් කළා.":"වාර්තාව යාවත්කාලීන කළා.");
+  await loadReports();await loadPending();
+ }catch(error){
+  console.error("Report moderation failed:",error);
+  showMessage("reportsMessage","වාර්තාව යාවත්කාලීන කළ නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
+  button.disabled=false;
+ }finally{busy=false;}
 }
 async function moderateListing(id,status,button){
   if(busy)return;
@@ -92,6 +139,10 @@ $("adminLoginForm").addEventListener("submit",async event=>{
     showMessage("loginMessage","පිවිසීමට නොහැකි වුණා. Email සහ Password පරීක්ෂා කරන්න.");
   }finally{$("loginButton").disabled=false;}
 });
+$("reportsList").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-report-action]");if(!button)return;
+ const card=button.closest("[data-report-id]");if(card)handleReportAction(card.dataset.reportId,card.dataset.listingId,button.dataset.reportAction,card,button);
+});
 $("pendingList").addEventListener("click",event=>{
   const button=event.target.closest("button[data-status]");
   if(!button)return;
@@ -99,6 +150,7 @@ $("pendingList").addEventListener("click",event=>{
   if(card)moderateListing(card.dataset.listingId,button.dataset.status,button);
 });
 $("refreshButton").addEventListener("click",loadPending);
+$("refreshReportsButton").addEventListener("click",loadReports);
 async function signOut(){
   if(client)await client.auth.signOut();
   activeUser=null;showState("login");
