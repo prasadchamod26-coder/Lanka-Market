@@ -202,3 +202,12 @@ body.dialog-open{overflow:hidden}
 .details-safety-warning p{margin:4px 0 7px;color:#76551c;font-size:11px;line-height:1.6}
 .safety-inline-link{border:0;background:transparent;color:#14532d;font-size:11px;font-weight:800;padding:3px 0;text-decoration:underline;cursor:pointer}
 @media(max-width:620px){.footer-safety-button{padding:7px 8px;font-size:10px}.safety-guide-card{padding:24px 16px}.safety-guide-section{padding:10px}.safety-guide-section li,.safety-guide-section p{font-size:11px}}
+
+/* Phase 10 Step 2: transparent seller profile trust details */
+.seller-trust-info{margin:10px 0 16px;padding:13px;border:1px solid #e1e9e2;border-radius:11px;background:#f8fbf8}
+.seller-trust-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seller-trust-stats>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.seller-trust-stats strong{font-size:14px;color:#14532d;overflow-wrap:anywhere}
+.seller-trust-stats span{font-size:11px;color:#68756c}
+.seller-unverified-note{margin:12px 0 0;padding-top:10px;border-top:1px solid #e1e9e2;font-size:11px;line-height:1.7;color:#795b24}
+@media(max-width:420px){.seller-trust-stats{grid-template-columns:1fr}}
