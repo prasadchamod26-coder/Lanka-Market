@@ -51,3 +51,15 @@ No build tools are required.
 ## License
 
 License and contribution terms will be decided before public community contributions are enabled.
+
+
+## Phase 2 — Supabase foundation (in progress)
+
+- Supabase project created in the Asia-Pacific (Mumbai) region.
+- `public.listings` table created with ownership, validation, status, timestamps and indexes.
+- Row Level Security enabled. Public visitors can read only approved (`active`) listings. Signed-in users can create pending listings and manage their own pending records.
+- Browser app now includes email/password sign-up and sign-in, session-aware posting, and a pending-review listing submission form.
+- Sample listings remain clearly labelled as examples.
+- New submissions default to `pending`; they are not publicly visible until moderated.
+- Only the Supabase publishable key is used in the public frontend. Never put service-role or secret keys in this repository.
+- Email verification, moderation/admin workflow, listing images, full district coverage in filters, and live browser testing remain to be completed.
