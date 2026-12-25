@@ -14,7 +14,7 @@ const translations = {
   en:{navCategories:"Categories",navExplore:"Browse listings",navHow:"How it works",postAd:"+ Post an ad",heroEyebrow:"Buy • Sell across Sri Lanka",heroTitle:'Find what you need<br><span>all in one place.</span>',heroText:"Discover vehicles, property, electronics and much more — simply.",searchLabel:"Search",searchPlaceholder:"What are you looking for?",districtLabel:"District",allSriLanka:"All Sri Lanka",searchButton:"Search",freeNote:"Posting an ad is free",browseEyebrow:"Explore",categoryTitle:"Popular categories",allListings:"All listings →",catAll:"All",catProperty:"Property",catVehicles:"Vehicles",catElectronics:"Electronics",catHome:"Home & furniture",catFashion:"Fashion",catAgriculture:"Agriculture",catOther:"Other",freshEyebrow:"Marketplace",latestTitle:"Latest listings",sortLabel:"Sort",sortNewest:"Newest first",sortLow:"Lowest price",sortHigh:"Highest price",emptyTitle:"No listings found",emptyText:"Try another keyword or category.",resetButton:"Show all listings",demoDisclaimer:"These are sample listings added to demonstrate the website layout.",simpleEyebrow:"Simple • Easy",howTitle:"How to use Lanka Market",stepOneTitle:"Search",stepOneText:"Find the item or service you need.",stepTwoTitle:"Check details",stepTwoText:"Review the listing details and location.",stepThreeTitle:"Contact the seller",stepThreeText:"Get in touch with the seller directly.",footerTag:"Sri Lanka's marketplace",footerRights:"All rights reserved.",footerNote:"Trade safely."}
 };
 
-let activeCategory="all", currentLanguage="si", noticeTimer, currentUser=null, liveListings=[];
+let activeCategory="all", currentLanguage="si", noticeTimer, currentUser=null, liveListings=[], pendingSignupEmail="";
 const config=window.LANKA_MARKET_SUPABASE;
 const supabaseClient=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
@@ -66,7 +66,7 @@ function setAuthUI(user){
   $("postAdButton").textContent=currentLanguage==="si"?"+ දැන්වීමක් පළ කරන්න":"+ Post an ad";
   $("authTitle").textContent=user?"ඔබගේ ගිණුම":"ගිණුමට පිවිසෙන්න";
   $("authHelp").textContent=user?"ඔබ Lanka Market වෙත පිවිසී ඇත.":"ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
-  $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("accountActions").hidden=!user;
+  $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("otpForm").hidden=true;$("accountActions").hidden=!user;
   $("signedInEmail").textContent=user?.email||"";
 }
 function setAuthMode(signup){
@@ -100,16 +100,53 @@ $("authForm").addEventListener("submit",async e=>{
   $("authSubmit").disabled=true;$("authMessage").textContent="කරුණාකර රැඳී සිටින්න...";
   try{
     if(signup){
-      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()},emailRedirectTo:"https://prasadchamod26-coder.github.io/Lanka-Market/"}});
+      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()}}});
       if(error)throw error;
       if(data.session){setAuthUI(data.user);$("authMessage").textContent="ගිණුම සාර්ථකව සාදා ඇත.";}
-      else $("authMessage").textContent="ලියාපදිංචිය සාර්ථකයි. ඔබගේ email ලිපිනය තහවුරු කරලා නැවත පිවිසෙන්න.";
+      else{
+        pendingSignupEmail=email;
+        $("authForm").hidden=true;$("authSwitch").hidden=true;$("otpForm").hidden=false;
+        $("otpToken").value="";
+        $("authTitle").textContent="Email කේතය තහවුරු කරන්න";
+        $("authHelp").textContent=email+" ලිපිනයට යැවූ ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.";
+        $("authMessage").textContent="ඔබගේ Email එකට තහවුරු කිරීමේ කේතයක් යැව්වා.";
+        $("otpToken").focus();
+      }
     }else{
       const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
       setAuthUI(data.user);$("authMessage").textContent="සාර්ථකව පිවිසුණා.";
     }
   }catch(err){$("authMessage").textContent=err.message||"දෝෂයක් ඇතිවුණා.";}
   finally{$("authSubmit").disabled=false;}
+});
+$("otpForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const token=$("otpToken").value.trim();
+  if(!pendingSignupEmail||!/^\\d{6}$/.test(token)){ $("authMessage").textContent="නිවැරදි ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.";return;}
+  $("otpSubmit").disabled=true;$("otpResend").disabled=true;$("authMessage").textContent="කේතය පරීක්ෂා කරමින්...";
+  try{
+    const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
+    if(error)throw error;
+    pendingSignupEmail="";
+    setAuthUI(data.user);
+    $("authMessage").textContent="Email එක තහවුරු වුණා. ඔබගේ ගිණුම සාර්ථකව සකස් කළා.";
+  }catch(err){$("authMessage").textContent=err.message||"කේතය තහවුරු කිරීමට නොහැකි වුණා.";}
+  finally{$("otpSubmit").disabled=false;$("otpResend").disabled=false;}
+});
+$("otpResend").addEventListener("click",async()=>{
+  if(!pendingSignupEmail)return;
+  $("otpResend").disabled=true;$("authMessage").textContent="නව කේතයක් යවමින්...";
+  try{
+    const {error}=await supabaseClient.auth.resend({type:"signup",email:pendingSignupEmail});
+    if(error)throw error;
+    $("authMessage").textContent="නව තහවුරු කිරීමේ කේතයක් යැව්වා.";
+  }catch(err){$("authMessage").textContent=err.message||"නව කේතය යැවීමට නොහැකි වුණා.";}
+  finally{$("otpResend").disabled=false;}
+});
+$("otpBack").addEventListener("click",()=>{
+  $("otpForm").hidden=true;$("authForm").hidden=false;$("authSwitch").hidden=false;
+  $("authTitle").textContent="ගිණුමට පිවිසෙන්න";$("authHelp").textContent="ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
+  $("authMessage").textContent="";pendingSignupEmail="";
 });
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
 $("listingForm").addEventListener("submit",async e=>{
