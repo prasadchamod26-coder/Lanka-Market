@@ -32,7 +32,7 @@ The public website is a working frontend prototype. It is not yet a complete pro
 4. New submissions are marked `pending` and are not shown publicly.
 5. An authorized admin can review pending listings at `admin.html`, then approve or reject them. Only an account explicitly assigned the `admin` role in the private database role table can use these controls.
 
-New sign-ups use a six-digit email OTP in the website. In Supabase Dashboard, edit Authentication > Email Templates > Confirm sign up so the message includes `{{ .Token }}` (and does not rely on a confirmation link). Example body: `<h2>Confirm your Lanka Market email</h2><p>Enter this six-digit code on Lanka Market to activate your account:</p><h1>{{ .Token }}</h1><p>This code expires according to the project's Email OTP expiry setting.</p>`. Keep email confirmations enabled. If the hosted project's built-in email service does not allow template edits, configure custom SMTP or a Send Email Hook before expecting OTP emails. A complete real-account OTP signup, sign-in, and listing-submission test has not yet been performed.
+New sign-ups use a eight-digit email OTP in the website. In Supabase Dashboard, edit Authentication > Email Templates > Confirm sign up so the message includes `{{ .Token }}` (and does not rely on a confirmation link). Example body: `<h2>Confirm your Lanka Market email</h2><p>Enter this eight-digit code on Lanka Market to activate your account:</p><h1>{{ .Token }}</h1><p>This code expires according to the project's Email OTP expiry setting.</p>`. Keep email confirmations enabled. If the hosted project's built-in email service does not allow template edits, configure custom SMTP or a Send Email Hook before expecting OTP emails. A real account has successfully completed email OTP verification and sign-in. Listing submission and admin moderation still require end-to-end testing.
 
 ## Not implemented yet
 
@@ -81,7 +81,7 @@ No build tools are required.
 1. **Phase 1 — Frontend foundation:** homepage, categories, search, sample listings and responsive layout. Implemented.
 2. **Phase 2 — Accounts and Supabase foundation:** authentication interface, database connection, RLS and pending listing submission. In progress; end-to-end account testing remains.
 3. **Phase 3 — Listing management:** seller edit/delete flows and listing photo uploads.
-4. **Phase 4 — Trust and moderation:** basic admin review implemented; reports, audit log and scam-prevention measures remain.
+4. **Phase 4 — Trust and moderation:** admin review interface and database role checks implemented; assigning the first admin and end-to-end moderation tests remain.
 5. **Phase 5 — Release:** full testing, security review and hosting/release checks.
 
 ## License
