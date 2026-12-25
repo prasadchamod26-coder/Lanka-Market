@@ -100,7 +100,7 @@ $("authForm").addEventListener("submit",async e=>{
   $("authSubmit").disabled=true;$("authMessage").textContent="කරුණාකර රැඳී සිටින්න...";
   try{
     if(signup){
-      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()}}});
+      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()},emailRedirectTo:"https://prasadchamod26-coder.github.io/Lanka-Market/"}});
       if(error)throw error;
       if(data.session){setAuthUI(data.user);$("authMessage").textContent="ගිණුම සාර්ථකව සාදා ඇත.";}
       else $("authMessage").textContent="ලියාපදිංචිය සාර්ථකයි. ඔබගේ email ලිපිනය තහවුරු කරලා නැවත පිවිසෙන්න.";
