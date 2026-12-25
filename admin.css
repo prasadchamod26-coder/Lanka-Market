@@ -22,3 +22,5 @@
 @media(max-width:600px){.seller-verification-card .listing-actions{display:grid}.seller-verification-card .listing-actions .button{width:100%}}
 
 .document-request-card .document-file-list{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.document-file-link{display:inline-flex;padding:9px 12px;border:1px solid #b9cbbb;border-radius:9px;color:#14532d;background:#f4faf5;text-decoration:none;font-weight:700}.document-request-card .verification-deleted-note{color:#68756c;font-size:12px}.document-request-card textarea{width:100%;min-height:76px;padding:10px;border:1px solid #d7e0d8;border-radius:9px;font:inherit;margin-top:6px}
+
+.verification-pending-hint{display:inline-flex;align-items:center;padding:8px 10px;border-radius:8px;background:#f4f6f4;color:#657168;font-size:12px}
