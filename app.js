@@ -110,7 +110,7 @@ $("authForm").addEventListener("submit",async e=>{
         $("authForm").hidden=true;$("authSwitch").hidden=true;$("otpForm").hidden=false;
         $("otpToken").value="";
         $("authTitle").textContent="Email කේතය තහවුරු කරන්න";
-        $("authHelp").textContent=email+" ලිපිනයට යැවූ ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.";
+        $("authHelp").textContent=email+" ලිපිනයට යැවූ ඉලක්කම් 8ක කේතය ඇතුළත් කරන්න.";
         $("authMessage").textContent="ඔබගේ Email එකට තහවුරු කිරීමේ කේතයක් යැව්වා.";
         $("otpToken").focus();
       }
@@ -124,7 +124,7 @@ $("authForm").addEventListener("submit",async e=>{
 $("otpForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const token=$("otpToken").value.trim();
-  if(!pendingSignupEmail||!/^\\d{6}$/.test(token)){ $("authMessage").textContent="නිවැරදි ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.";return;}
+  if(!pendingSignupEmail||!/^\\d{8}$/.test(token)){ $("authMessage").textContent="නිවැරදි ඉලක්කම් 8ක කේතය ඇතුළත් කරන්න.";return;}
   $("otpSubmit").disabled=true;$("otpResend").disabled=true;$("authMessage").textContent="කේතය පරීක්ෂා කරමින්...";
   try{
     const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingSignupEmail,token,type:"email"});
