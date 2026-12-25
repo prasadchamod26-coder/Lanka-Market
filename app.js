@@ -32,7 +32,7 @@ function listingImageUrl(item){return item.image_path&&supabaseClient?supabaseCl
 function renderListings(){
  const term=searchInput.value.trim().toLocaleLowerCase(),district=districtSelect.value;
  const minPrice=minPriceInput.value.trim()===""?null:Number(minPriceInput.value),maxPrice=maxPriceInput.value.trim()===""?null:Number(maxPriceInput.value),listingType=listingTypeSelect.value;
- let items=[...liveListings,...sampleListings].filter(item=>(activeCategory==="all"||item.category===activeCategory)&&(district==="all"||item.district===district)&&(listingType==="all"||(listingType==="real"?!item.sample:!!item.sample))&&(minPrice===null||item.price>=minPrice)&&(maxPrice===null||item.price<=maxPrice)&&(!term||[item.title,item.place,item.district,item.category,item.description||""].join(" ").toLocaleLowerCase().includes(term)));
+ let items=[...liveListings,...sampleListings].filter(item=>(activeCategory==="all"||item.category===activeCategory)&&(district==="all"||item.district===district)&&(listingType==="all"||(listingType==="real"&&!item.sample)||(listingType==="sample"&&!!item.sample))&&(minPrice===null||item.price>=minPrice)&&(maxPrice===null||item.price<=maxPrice)&&(!term||[item.title,item.place,item.district,item.category,item.description||""].join(" ").toLocaleLowerCase().includes(term)));
  if(sortSelect.value==="price-low")items.sort((x,y)=>x.price-y.price);
  if(sortSelect.value==="price-high")items.sort((x,y)=>y.price-x.price);
  if(sortSelect.value==="newest")items.sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
