@@ -112,7 +112,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner"><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>Lanka<span class="brand-light">Market</span><small data-i18n="footerTag">ශ්‍රී ලංකාවේ වෙළඳපොළ</small></span></a><p>© <span id="currentYear"></span> Lanka Market. <span data-i18n="footerRights">සියලු හිමිකම් ඇවිරිණි.</span></p><span class="footer-note" data-i18n="footerNote">ආරක්ෂිතව ගනුදෙනු කරන්න.</span></div>
+    <div class="container footer-inner"><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>Lanka<span class="brand-light">Market</span><small data-i18n="footerTag">ශ්‍රී ලංකාවේ වෙළඳපොළ</small></span></a><p>© <span id="currentYear"></span> Lanka Market. <span data-i18n="footerRights">සියලු හිමිකම් ඇවිරිණි.</span></p><button class="footer-safety-button" id="safetyGuideButton" type="button" data-i18n="safetyGuideButton">ගනුදෙනු ආරක්ෂාව</button><span class="footer-note" data-i18n="footerNote">ආරක්ෂිතව ගනුදෙනු කරන්න.</span></div>
   </footer>
 
 
@@ -255,6 +255,18 @@
     <div class="dialog-card dialog-wide seller-profile-card">
       <button class="dialog-close" type="button" data-close="sellerProfileDialog" aria-label="Close">×</button>
       <div id="sellerProfileContent"></div>
+    </div>
+  </section>
+  <section class="dialog-backdrop" id="safetyGuideDialog" hidden aria-label="ගනුදෙනු ආරක්ෂාව">
+    <div class="dialog-card dialog-wide safety-guide-card">
+      <button class="dialog-close" type="button" data-close="safetyGuideDialog" aria-label="Close">×</button>
+      <span class="eyebrow">LankaMarket · Safety</span>
+      <h2 data-i18n="safetyGuideTitle">ආරක්ෂිතව ගනුදෙනු කරමු</h2>
+      <p class="dialog-help" data-i18n="safetyGuideIntro"></p>
+      <section class="safety-guide-section"><h3 data-i18n="safetyBuyerHeading"></h3><ul><li data-i18n="safetyBuyer1"></li><li data-i18n="safetyBuyer2"></li><li data-i18n="safetyBuyer3"></li><li data-i18n="safetyBuyer4"></li></ul></section>
+      <section class="safety-guide-section"><h3 data-i18n="safetySellerHeading"></h3><ul><li data-i18n="safetySeller1"></li><li data-i18n="safetySeller2"></li><li data-i18n="safetySeller3"></li></ul></section>
+      <section class="safety-guide-section"><h3 data-i18n="safetyReportHeading"></h3><p data-i18n="safetyReportText"></p></section>
+      <p class="safety-limit-note" data-i18n="safetyLimitNote"></p>
     </div>
   </section>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
