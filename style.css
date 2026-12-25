@@ -152,3 +152,21 @@ body.dialog-open{overflow:hidden}
   #detailsDialog .related-grid{gap:7px}
   #detailsDialog .related-item{padding:9px}
 }
+
+
+/* Keep the listing-details close control visible while the dialog content scrolls */
+#detailsDialog .details-card{position:relative}
+#detailsDialog .details-card>.dialog-close{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:block;
+  float:right;
+  width:36px;
+  height:36px;
+  margin:0 0 -36px auto;
+  border-radius:9px;
+  background:#ffffffed;
+  box-shadow:0 1px 5px #00000012;
+  line-height:1;
+}
