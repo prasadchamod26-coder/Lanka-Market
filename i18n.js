@@ -6,7 +6,7 @@ const pairs={
 const reverse={};Object.keys(pairs).forEach(si=>{reverse[pairs[si]]=si;});
 let language=(localStorage.getItem("lankaMarketLanguage")||document.documentElement.lang)==="en"?"en":"si";
 document.documentElement.lang=language;
-function replace(value){const dict=language==="en"?pairs:reverse;if(dict[value])return dict[value];if(language==="en"){let m;if((m=value.match(/^દિન (\d+)කට පෙර$/)))return m[1]+" days ago";if((m=value.match(/^ප්‍රතිඵල (\d+)ක් • සැබෑ (\d+)ක් • උදාහරණ (\d+)ක්$/)))return `${m[1]} results • ${m[2]} real • ${m[3]} samples`;if((m=value.match(/^සක්‍රිය දැන්වීම් \\((\d+)\\)$/)))return `Active listings (${m[1]})`;}return value;}
+function replace(value){const dict=language==="en"?pairs:reverse;if(dict[value])return dict[value];if(language==="en"){let m;if((m=value.match(/^દિન (\d+)කට පෙර$/)))return m[1]+" days ago";if((m=value.match(/^ප්‍රතිඵල (\d+)ක් • සැබෑ (\d+)ක් • උදාහරණ (\d+)ක්$/)))return `${m[1]} results • ${m[2]} real • ${m[3]} samples`;if((m=value.match(/^සක්‍රිය දැන්වීම් \((\d+)\)$/)))return `Active listings (${m[1]})`;}return value;}
 function translate(root=document.body){
  if(!root)return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
