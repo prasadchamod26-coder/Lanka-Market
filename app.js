@@ -55,7 +55,8 @@ function formatListingTime(value){if(currentLanguage!=="en")return value;const m
 function favoriteButtonLabel(saved){if(currentLanguage==="en")return saved?"♥ Saved":"♡ Save to favorites";return saved?"♥ සුරැකී ඇත":"♡ ප්‍රියතමට";}
 function formatGregorianDate(value,language=currentLanguage){const date=new Date(value);if(Number.isNaN(date.getTime()))return "—";const monthsSi=["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"];const monthsEn=["January","February","March","April","May","June","July","August","September","October","November","December"];const day=date.getDate(),month=date.getMonth(),year=date.getFullYear();return language==="si"?`${day} ${monthsSi[month]} ${year}`:`${day} ${monthsEn[month]} ${year}`;}
 
-function listingImageUrl(item){return item.image_path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";}
+function listingImagePaths(item){const paths=Array.isArray(item.image_paths)?item.image_paths.filter(Boolean):[];if(!paths.length&&item.image_path)paths.push(item.image_path);return paths.slice(0,5);}
+function listingImageUrl(item){const path=listingImagePaths(item)[0];return path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(path).data.publicUrl:"";}
 function favoriteButtonMarkup(item,extraClass=""){if(item.sample)return "";const saved=favoriteIds.has(String(item.id));return '<button class="button button-outline favorite-toggle '+extraClass+'" type="button" data-toggle-favorite="'+escapeHtml(item.id)+'" aria-pressed="'+saved+'">'+favoriteButtonLabel(saved)+"</button>";}
 function updateFavoriteButtons(){document.querySelectorAll("[data-toggle-favorite]").forEach(button=>{const saved=favoriteIds.has(String(button.dataset.toggleFavorite));button.textContent=favoriteButtonLabel(saved);button.setAttribute("aria-pressed",String(saved));});}
 function renderListings(){
@@ -84,21 +85,21 @@ function openReportDialog(listingId){
  activeReportListingId=item.id;$("reportForm").reset();$("reportMessage").textContent="";
  openDialog("reportDialog");
 }
-async function loadFavorites(){if(!currentUser||!supabaseClient){favoriteIds=new Set();favoriteListings=[];renderListings();return;}const userId=currentUser.id;$("favoritesContent").innerHTML='<p class="dashboard-loading">ප්‍රියතම දැන්වීම් ලබාගනිමින්...</p>';const {data:rows,error}=await supabaseClient.from("favorites").select("listing_id,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(200);if(error){console.error("Favorites load failed:",error);$("favoritesContent").innerHTML='<p class="dashboard-error">ප්‍රියතම දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>';return;}const ids=(rows||[]).map(row=>row.listing_id);let listings=[];if(ids.length){const result=await supabaseClient.from("listings").select("id,user_id,title,description,price,category,subcategory,district,city,contact_phone,image_path,created_at").in("id",ids).eq("status","active");if(result.error){console.error("Favorite listings load failed:",result.error);$("favoritesContent").innerHTML='<p class="dashboard-error">දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>';return;}listings=result.data||[];}if(!currentUser||currentUser.id!==userId)return;const byId=new Map(listings.map(item=>[String(item.id),item]));favoriteListings=ids.map(id=>byId.get(String(id))).filter(Boolean).map(item=>({...item,price:Number(item.price),place:item.city,time:relativeTime(item.created_at),sample:false}));favoriteIds=new Set(favoriteListings.map(item=>String(item.id)));$("favoritesContent").innerHTML=favoriteListings.length?favoriteListings.map(item=>{const url=listingImageUrl(item),image=url?'<img class="favorite-thumb" src="'+escapeHtml(url)+'" alt="" loading="lazy">':'<span class="favorite-thumb favorite-placeholder">♡</span>';return '<article class="favorite-item">'+image+'<div class="favorite-item-info"><strong>'+escapeHtml(item.title)+'</strong><span>'+formatPrice(item.price)+' · '+escapeHtml(item.city||item.district||"")+'</span><div class="favorite-item-actions"><button class="button button-outline" type="button" data-open-favorite="'+escapeHtml(item.id)+'">'+(currentLanguage==="si"?"විස්තර බලන්න":"View details")+'</button><button class="button button-report" type="button" data-remove-favorite="'+escapeHtml(item.id)+'">ඉවත් කරන්න</button></div></div></article>';}).join(""):'<p class="dashboard-empty">ඔබ තවම ප්‍රියතම දැන්වීම් එකතු කර නැහැ.</p>';renderListings();updateFavoriteButtons();}
+async function loadFavorites(){if(!currentUser||!supabaseClient){favoriteIds=new Set();favoriteListings=[];renderListings();return;}const userId=currentUser.id;$("favoritesContent").innerHTML='<p class="dashboard-loading">ප්‍රියතම දැන්වීම් ලබාගනිමින්...</p>';const {data:rows,error}=await supabaseClient.from("favorites").select("listing_id,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(200);if(error){console.error("Favorites load failed:",error);$("favoritesContent").innerHTML='<p class="dashboard-error">ප්‍රියතම දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>';return;}const ids=(rows||[]).map(row=>row.listing_id);let listings=[];if(ids.length){const result=await supabaseClient.from("listings").select("id,user_id,title,description,price,category,subcategory,district,city,contact_phone,image_path,image_paths,created_at").in("id",ids).eq("status","active");if(result.error){console.error("Favorite listings load failed:",result.error);$("favoritesContent").innerHTML='<p class="dashboard-error">දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>';return;}listings=result.data||[];}if(!currentUser||currentUser.id!==userId)return;const byId=new Map(listings.map(item=>[String(item.id),item]));favoriteListings=ids.map(id=>byId.get(String(id))).filter(Boolean).map(item=>({...item,price:Number(item.price),place:item.city,time:relativeTime(item.created_at),sample:false}));favoriteIds=new Set(favoriteListings.map(item=>String(item.id)));$("favoritesContent").innerHTML=favoriteListings.length?favoriteListings.map(item=>{const url=listingImageUrl(item),image=url?'<img class="favorite-thumb" src="'+escapeHtml(url)+'" alt="" loading="lazy">':'<span class="favorite-thumb favorite-placeholder">♡</span>';return '<article class="favorite-item">'+image+'<div class="favorite-item-info"><strong>'+escapeHtml(item.title)+'</strong><span>'+formatPrice(item.price)+' · '+escapeHtml(item.city||item.district||"")+'</span><div class="favorite-item-actions"><button class="button button-outline" type="button" data-open-favorite="'+escapeHtml(item.id)+'">'+(currentLanguage==="si"?"විස්තර බලන්න":"View details")+'</button><button class="button button-report" type="button" data-remove-favorite="'+escapeHtml(item.id)+'">ඉවත් කරන්න</button></div></div></article>';}).join(""):'<p class="dashboard-empty">ඔබ තවම ප්‍රියතම දැන්වීම් එකතු කර නැහැ.</p>';renderListings();updateFavoriteButtons();}
 async function toggleFavorite(listingId){const item=liveListings.find(x=>String(x.id)===String(listingId));if(!item||!supabaseClient)return;if(!currentUser){$("authMessage").textContent="ප්‍රියතම දැන්වීම් සුරැකීමට මුලින් ගිණුමට පිවිසෙන්න.";setAuthMode(false);openDialog("authDialog");return;}const id=String(item.id),saved=favoriteIds.has(id);document.querySelectorAll('[data-toggle-favorite="'+id+'"]').forEach(button=>button.disabled=true);const result=saved?await supabaseClient.from("favorites").delete().eq("user_id",currentUser.id).eq("listing_id",item.id):await supabaseClient.from("favorites").insert({user_id:currentUser.id,listing_id:item.id});if(result.error){console.error("Favorite update failed:",result.error);showNotice("ප්‍රියතම ලැයිස්තුව වෙනස් කිරීමට නොහැකි වුණා.");document.querySelectorAll('[data-toggle-favorite="'+id+'"]').forEach(button=>button.disabled=false);return;}await loadFavorites();if(!$("detailsDialog").hidden)openListingDetails(item.id);showNotice(saved?"ප්‍රියතම ලැයිස්තුවෙන් ඉවත් කළා.":"ප්‍රියතම දැන්වීම් අතරට එක් කළා.");}
 async function showFavorites(){if(!currentUser){$("authMessage").textContent="ප්‍රියතම දැන්වීම් බැලීමට මුලින් ගිණුමට පිවිසෙන්න.";setAuthMode(false);openDialog("authDialog");return;}openDialog("favoritesDialog");await loadFavorites();}
 function openListingDetails(id){
  const item=[...liveListings,...sampleListings].find(x=>String(x.id)===String(id));if(!item)return;
  const url=listingImageUrl(item),phone=String(item.contact_phone||"").replace(/[^0-9]/g,""),wa=phone?(phone.startsWith("0")?"94"+phone.slice(1):phone):"";
  const related=[...liveListings,...sampleListings].filter(x=>String(x.id)!==String(item.id)&&x.category===item.category).slice(0,3);
- const image=url?'<img class="details-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(item.title)+'">':'<div class="details-placeholder">'+escapeHtml(item.icon||"📦")+'</div>';
+ const paths=listingImagePaths(item),image=paths.length?'<div class="details-gallery">'+paths.map(path=>'<img class="details-image" src="'+escapeHtml(supabaseClient.storage.from("listing-images").getPublicUrl(path).data.publicUrl)+'" alt="'+escapeHtml(item.title)+'" loading="lazy">').join("")+'</div>':'<div class="details-placeholder">'+escapeHtml(item.icon||"📦")+'</div>';
   const contacts=(phone?'<a class="detail-contact-button" href="tel:'+escapeHtml(phone)+'">📞 '+(currentLanguage==="si"?"දුරකථනයෙන් අමතන්න":"Call seller")+'</a>':"")+(wa?'<a class="detail-contact-button whatsapp-button" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">'+(currentLanguage==="si"?"WhatsApp පණිවිඩයක් යවන්න":"Message on WhatsApp")+'</a>':"");
   $("detailsContent").innerHTML=image+`<section class="details-safety-warning"><strong>⚠️ ${currentLanguage==="si"?"ගනුදෙනුවට පෙර සැලකිලිමත් වන්න":"Trade carefully"}</strong><p>${currentLanguage==="si"?"භාණ්ඩය පරීක්ෂා නොකර මුදල් අත්තිකාරම් ලෙස යවන්න එපා. ගෙවීම තහවුරු කරගන්න.":"Do not pay in advance before inspecting the item. Verify payment directly."}</p><button type="button" class="safety-inline-link" data-open-safety>${currentLanguage==="si"?"සියලු ආරක්ෂක උපදෙස් බලන්න":"View all safety tips"}</button></section>`+favoriteButtonMarkup(item,"favorite-detail-button")+(item.user_id?'<div class="details-action-row"><button class="button button-outline seller-profile-button" type="button" data-seller-profile="'+escapeHtml(item.user_id)+'">'+(currentLanguage==="si"?"විකුණුම්කරුගේ පැතිකඩ බලන්න":"View seller profile")+'</button>'+(!currentUser||currentUser.id!==item.user_id?'<button class="button button-report" type="button" data-report-listing="'+escapeHtml(item.id)+'">'+(currentLanguage==="si"?"වාර්තා කරන්න":"Report")+'</button>':"")+'</div>':"")+'<span class="eyebrow">'+(item.sample?(currentLanguage==="si"?"උදාහරණ දැන්වීම":"Sample listing"):(currentLanguage==="si"?"සැබෑ දැන්වීම":"Real listing"))+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>'+(currentLanguage==="si"?"දැන්වීමේ විස්තර":"Listing details")+'</h3><p>'+escapeHtml(item.description||(currentLanguage==="si"?"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.":"No additional details are available for this sample listing."))+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">'+(currentLanguage==="si"?"විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.":"Seller contact information is not available.")+'</p>')+(related.length?'<section class="related-listings"><h3>'+(currentLanguage==="si"?"අදාළ වෙනත් දැන්වීම්":"Related listings")+'</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
  openDialog("detailsDialog");
 }
 async function loadLiveListings(){
   if(!supabaseClient){showNotice("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.");return;}
-  const {data,error}=await supabaseClient.from("listings").select("id,user_id,title,description,price,category,subcategory,district,city,contact_phone,image_path,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await supabaseClient.from("listings").select("id,user_id,title,description,price,category,subcategory,district,city,contact_phone,image_path,image_paths,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
   if(error){console.error("Listing load error:",error);return;}
   liveListings=(data||[]).map(x=>({...x,price:Number(x.price),place:x.city,time:relativeTime(x.created_at),sample:false}));
   renderListings();
@@ -128,7 +129,7 @@ let dashboardListings=[];
 async function loadMyListings(){
  if(!currentUser||!supabaseClient)return;
  $("myListingsContent").innerHTML='<p class="dashboard-loading">දැන්වීම් ලබාගනිමින්...</p>';$("dashboardMessage").textContent="";
- const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,subcategory,district,city,contact_phone,image_path,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,subcategory,district,city,contact_phone,image_path,image_paths,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
  if(error){console.error("My listings load error:",error);$("myListingsContent").innerHTML='<p class="dashboard-error">දැන්වීම් ලබාගැනීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.</p>';return;}
  const items=data||[];dashboardListings=items;
  const counts={pending:0,active:0,rejected:0,sold:0};items.forEach(item=>{if(counts[item.status]!==undefined)counts[item.status]++;});
@@ -321,7 +322,7 @@ $("myListingsContent").addEventListener("click",async event=>{
  remove.disabled=true;
  const {data,error}=await supabaseClient.from("listings").delete().eq("id",item.id).eq("user_id",currentUser.id).select("id").single();
  if(error||!data){console.error("Listing delete failed:",error);$("dashboardMessage").textContent="දැන්වීම මකා දැමීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";remove.disabled=false;return;}
- if(item.image_path){const {error:imageError}=await supabaseClient.storage.from("listing-images").remove([item.image_path]);if(imageError)console.error("Listing image cleanup failed:",imageError);}
+ const paths=listingImagePaths(item);if(paths.length){const {error:imageError}=await supabaseClient.storage.from("listing-images").remove(paths);if(imageError)console.error("Listing image cleanup failed:",imageError);}
  $("dashboardMessage").textContent="දැන්වීම මකා දැමුවා.";await loadMyListings();await loadLiveListings();
 });
 $("editListingForm").addEventListener("submit",async event=>{
@@ -334,42 +335,20 @@ $("editListingForm").addEventListener("submit",async event=>{
  closeDialog("editListingDialog");showNotice("වෙනස්කම් සුරැකුණා. දැන්වීම නැවත Admin පරීක්ෂාවට යොමු කළා.");await loadLiveListings();await showMyListings();
 });
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
-let listingPreviewUrl="";
-$("listingImage").addEventListener("change",()=>{
-  const file=$("listingImage").files?.[0];
-  if(listingPreviewUrl)URL.revokeObjectURL(listingPreviewUrl);
-  listingPreviewUrl="";$("listingImagePreview").hidden=true;
-  if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-    $("listingImage").value="";$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූපයක් පමණක් තෝරන්න. උපරිම ප්‍රමාණය 5 MB.";return;
-  }
-  listingPreviewUrl=URL.createObjectURL(file);$("listingImagePreviewImg").src=listingPreviewUrl;
-  $("listingImagePreviewName").textContent=file.name;$("listingImagePreview").hidden=false;$("listingMessage").textContent="";
-});
+function previewListingPhotos(){const files=Array.from($("listingImage").files||[]),box=$("listingImagePreview");box.innerHTML="";if(files.length>5){$("listingImage").value="";box.hidden=true;$("listingMessage").textContent="ඡායාරූප 5ක් පමණක් තෝරන්න.";return;}for(const file of files){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("listingImage").value="";box.hidden=true;$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූප තෝරන්න. එකක් උපරිම 5 MB.";return;}const card=document.createElement("div");card.className="photo-preview-item";const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt=file.name;const name=document.createElement("span");name.textContent=file.name;card.append(img,name);box.append(card);}box.hidden=!files.length;$("listingMessage").textContent="";}
+$("listingImage").addEventListener("change",previewListingPhotos);
 $("listingForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}
-  if(!supabaseClient){$("listingMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ. කරුණාකර පසුව නැවත උත්සාහ කරන්න.";return;}
-  const file=$("listingImage").files?.[0]||null;
-  if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූපයක් පමණක් තෝරන්න. උපරිම ප්‍රමාණය 5 MB.";return;}
-  $("listingSubmit").disabled=true;$("listingMessage").textContent=file?"ඡායාරූපය Upload කර දැන්වීම යොමු කරමින්...":"දැන්වීම යොමු කරමින්...";
-  let uploadedPath=null;
-  try{
-    if(file){
-      const extension=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
-      uploadedPath=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
-      const {error:uploadError}=await supabaseClient.storage.from("listing-images").upload(uploadedPath,file,{contentType:file.type,cacheControl:"3600",upsert:false});
-      if(uploadError)throw uploadError;
-    }
-    const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,subcategory:$("listingSubcategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),image_path:uploadedPath,status:"pending"};
-    const {error}=await supabaseClient.from("listings").insert(payload);if(error)throw error;
-    $("listingForm").reset();$("listingImagePreview").hidden=true;
-    if(listingPreviewUrl){URL.revokeObjectURL(listingPreviewUrl);listingPreviewUrl="";}
-    $("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු වෙබ් අඩවියේ පෙන්වයි.";
-  }catch(err){
-    if(uploadedPath){const {error:removeError}=await supabaseClient.storage.from("listing-images").remove([uploadedPath]);if(removeError)console.error("Image cleanup failed:",removeError);}
-    console.error("Listing submission failed:",err);$("listingMessage").textContent="දැන්වීම යොමු කිරීමට නොහැකි වුණා. ඡායාරූපයේ ප්‍රමාණය සහ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.";
-  }finally{$("listingSubmit").disabled=false;}
+ e.preventDefault();if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}if(!supabaseClient){$("listingMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ.";return;}
+ const files=Array.from($("listingImage").files||[]);if(files.length>5||files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024)){$("listingMessage").textContent="ඡායාරූප 5ක් දක්වා තෝරන්න. එකක් උපරිම 5 MB.";return;}
+ $("listingSubmit").disabled=true;$("listingMessage").textContent="ඡායාරූප Upload කරමින්...";
+ const uploadedPaths=[];
+ try{
+  for(const file of files){const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp",path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;const {error}=await supabaseClient.storage.from("listing-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});if(error)throw error;uploadedPaths.push(path);}
+  const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,subcategory:$("listingSubcategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),image_path:uploadedPaths[0]||null,image_paths:uploadedPaths,status:"pending"};
+  const {error}=await supabaseClient.from("listings").insert(payload);if(error)throw error;
+  $("listingForm").reset();$("listingImagePreview").innerHTML="";$("listingImagePreview").hidden=true;$("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු වෙබ් අඩවියේ පෙන්වයි.";
+ }catch(err){if(uploadedPaths.length){const {error}=await supabaseClient.storage.from("listing-images").remove(uploadedPaths);if(error)console.error("Image cleanup failed:",error);}console.error("Listing submission failed:",err);$("listingMessage").textContent="දැන්වීම යොමු කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";}
+ finally{$("listingSubmit").disabled=false;}
 });
 if(supabaseClient){
   supabaseClient.auth.getSession().then(({data})=>setAuthUI(data.session?.user||null));
