@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=phase8-4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=phase8-1" defer></script>
+  <script src="app.js?v=phase9-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -134,7 +134,7 @@
         <button class="dialog-switch" id="otpBack" type="button">ආපසු යන්න</button>
       </form>
       <button class="dialog-switch" id="authSwitch" type="button">ගිණුමක් නැද්ද? ලියාපදිංචි වන්න</button>
-      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-primary" id="myListingsButton" type="button">මගේ දැන්වීම්</button><button class="button button-outline" id="myProfileButton" type="button">මගේ විකුණුම්කරු පැතිකඩ</button><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
+      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-primary" id="myListingsButton" type="button">මගේ දැන්වීම්</button><button class="button button-outline" id="myFavoritesButton" type="button">♡ මගේ ප්‍රියතම දැන්වීම්</button><button class="button button-outline" id="myProfileButton" type="button">මගේ විකුණුම්කරු පැතිකඩ</button><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
       <p class="dialog-message" id="authMessage" role="status"></p>
     </div>
   </section>
@@ -175,6 +175,14 @@
       <button class="button button-outline dashboard-profile-button" id="dashboardProfileButton" type="button">මගේ විකුණුම්කරු පැතිකඩ සංස්කරණය</button>
       <div id="myListingsContent" class="my-listings-content" aria-live="polite"></div>
       <p id="dashboardMessage" class="dialog-message" role="status"></p>
+    </div>
+  </section>
+  <section class="dialog-backdrop" id="favoritesDialog" hidden aria-label="මගේ ප්‍රියතම දැන්වීම්">
+    <div class="dialog-card dialog-wide favorites-card">
+      <button class="dialog-close" type="button" data-close="favoritesDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2>මගේ ප්‍රියතම දැන්වීම්</h2>
+      <p class="dialog-help">ඔබ සුරැකූ දැන්වීම් මෙහි පෙන්වයි. නැවත විස්තර බලන්න හෝ ලැයිස්තුවෙන් ඉවත් කරන්න.</p>
+      <div id="favoritesContent" class="favorites-content" aria-live="polite"></div>
     </div>
   </section>
   <section class="dialog-backdrop" id="editListingDialog" hidden aria-label="දැන්වීම සංස්කරණය">
