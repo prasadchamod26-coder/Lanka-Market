@@ -196,6 +196,15 @@ async function loadOwnProfile(){
  return created;
 }
 async function loadSellerVerificationPanel(){
+ const si=currentLanguage!=="en";
+ $("sellerVerificationTitle").textContent=si?"අනන්‍යතාව තහවුරු කරගන්න":"Verify your identity";
+ $("sellerVerificationIntro").textContent=si?"ඔබගේ අනන්‍යතාව පරීක්ෂා කිරීම සඳහා රජයෙන් නිකුත් කළ ඡායාරූප සහිත ලේඛනයක් යවන්න. මෙය Adminට පමණක් පෙනේ.":"Submit a government-issued photo ID for review. Only authorized Admins can access it.";
+ $("verificationDocumentTypeLabel").textContent=si?"ලේඛන වර්ගය":"Document type";
+ $("verificationFilesLabel").textContent=si?"ලේඛනයේ ඡායාරූප (ඉදිරිපස / පිටුපස)":"Document images (front / back)";
+ $("verificationUploadHint").textContent=si?"JPG, PNG, WEBP හෝ PDF. උපරිම ගොනු 2ක්; එක් ගොනුවක් 5 MB දක්වා.":"JPG, PNG, WEBP or PDF. Up to 2 files; maximum 5 MB each.";
+ $("verificationPrivacyHint").textContent=si?"ලේඛන Public වෙන්නේ නැහැ. පරීක්ෂාවෙන් පසු Admin විසින් මකා දමන තුරු ආරක්ෂිතව තබාගනී.":"Documents are private. Admin can delete them after review.";
+ $("verificationSubmitButton").textContent=si?"පරීක්ෂාව සඳහා යවන්න":"Submit for review";
+ const opts=$("verificationDocumentType").options;opts[0].text=si?"ජාතික හැඳුනුම්පත (NIC)":"National Identity Card (NIC)";opts[1].text=si?"විදේශ ගමන් බලපත්‍රය (Passport)":"Passport";opts[2].text=si?"රියදුරු බලපත්‍රය":"Driving licence";
  const status=$("sellerVerificationStatus"),form=$("sellerVerificationForm"),message=$("sellerVerificationMessage");
  if(!currentUser||!supabaseClient)return;
  message.textContent="";
