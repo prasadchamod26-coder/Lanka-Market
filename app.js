@@ -125,9 +125,10 @@ function setAuthUI(user){
   $("authTitle").textContent=user?"ඔබගේ ගිණුම":"ගිණුමට පිවිසෙන්න";
   $("authHelp").textContent=user?"ඔබ Lanka Market වෙත පිවිසී ඇත.":"ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
   $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("authForgotPassword").hidden=!!user||$("authForm").dataset.mode==="signup";
-  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("passwordRecoveryForm").hidden=true;$("accountActions").hidden=!user;
+  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("resetOtpForm").hidden=true;$("passwordRecoveryForm").hidden=true;$("accountActions").hidden=!user;
   $("signedInEmail").textContent=user?.email||"";
 }
+let pendingRecoveryEmail="";
 let dashboardListings=[];
 async function loadMyListings(){
  if(!currentUser||!supabaseClient)return;
@@ -310,14 +311,19 @@ function authCopy(si,en){return currentLanguage==="si"?si:en;}
 function updateAuthCopy(){
   $("authForgotPassword").textContent=authCopy("මුරපදය අමතකද?","Forgot password?");
   $("resetEmailText").textContent=authCopy("විද්‍යුත් තැපෑල","Email address");
-  $("resetRequestSubmit").textContent=authCopy("මුරපදය නැවත සකස් කිරීමේ සබැඳිය එවන්න","Send password reset link");
+  $("resetRequestSubmit").textContent=authCopy("කේතයක් Email කරන්න","Send code by email");
   $("resetRequestBack").textContent=authCopy("ආපසු යන්න","Back to sign in");
+  $("resetOtpCodeText").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 6ක කේතය","6-digit code sent to your email");
+  $("resetOtpPasswordText").textContent=authCopy("අලුත් මුරපදය","New password");
+  $("resetOtpConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
+  $("resetOtpSubmit").textContent=authCopy("කේතය තහවුරු කර මුරපදය වෙනස් කරන්න","Verify code and change password");
+  $("resetOtpBack").textContent=authCopy("ආපසු යන්න","Back");
   $("recoveryPasswordText").textContent=authCopy("අලුත් මුරපදය","New password");
   $("recoveryConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
   $("recoverySubmit").textContent=authCopy("අලුත් මුරපදය සුරකින්න","Save new password");
   if(!$("resetRequestForm").hidden){
     $("authTitle").textContent=authCopy("මුරපදය නැවත සකස් කරන්න","Reset your password");
-    $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We'll send a reset link.");
+    $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. කේතයක් එවන්නම්.","Enter the email address linked to your account. We'll send a verification code.");
   }
   if(!$("passwordRecoveryForm").hidden){
     $("authTitle").textContent=authCopy("අලුත් මුරපදයක් සකස් කරන්න","Choose a new password");
@@ -325,7 +331,7 @@ function updateAuthCopy(){
   }
 }
 function setAuthMode(signup){
-  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("passwordRecoveryForm").hidden=true;
+  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("resetOtpForm").hidden=true;$("passwordRecoveryForm").hidden=true;
   $("authForm").hidden=false;$("authSwitch").hidden=false;
   $("authForm").dataset.mode=signup?"signup":"login";
   $("authTitle").textContent=signup?authCopy("අලුත් ගිණුමක් සාදන්න","Create an account"):authCopy("ගිණුමට පිවිසෙන්න","Sign in to your account");
@@ -389,20 +395,56 @@ $("resetRequestForm").addEventListener("submit",async event=>{
   const email=$("resetEmail").value.trim();
   if(!email){$("authMessage").textContent=authCopy("Email ලිපිනය ඇතුළත් කරන්න.","Enter your email address.");return;}
   const submit=$("resetRequestSubmit");submit.disabled=true;
-  $("authMessage").textContent=authCopy("සබැඳිය යවමින්...","Sending the reset link...");
+  $("authMessage").textContent=authCopy("කේතය යවමින්...","Sending the code...");
   try{
-    const recoveryRedirectUrl=new URL(window.location.pathname,window.location.origin).href;
-    const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirectUrl});
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
     if(error)throw error;
-    $("authMessage").textContent=authCopy("මෙම Email ලිපිනයට ගිණුමක් තිබේ නම්, මුරපදය නැවත සකස් කිරීමේ සබැඳියක් එවනු ලැබේ. Email එක පරීක්ෂා කරන්න.","If an account exists for this email, a password reset link will be sent. Please check your email.");
+    pendingRecoveryEmail=email;
+    $("resetRequestForm").hidden=true;$("resetOtpForm").hidden=false;
+    $("resetOtpToken").value="";$("resetOtpPassword").value="";$("resetOtpPasswordConfirm").value="";
+    $("authTitle").textContent=authCopy("Email කේතය ඇතුළත් කරන්න","Enter your email code");
+    $("authHelp").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 6ක කේතය සහ අලුත් මුරපදය ඇතුළත් කරන්න.","Enter the 6-digit code sent to your email and choose a new password.");
+    updateAuthCopy();
+    $("authMessage").textContent=authCopy("ඔබගේ Email එකට කේතයක් එවා තිබේ නම්, එය මෙහි ඇතුළත් කරන්න.","If an account exists for this email, a code has been sent. Enter it here.");
   }catch(error){
     console.error("Password reset request failed:",error);
-    $("authMessage").textContent=authCopy("සබැඳිය යැවීමට නොහැකි වුණා. පසුව නැවත උත්සාහ කරන්න.","Unable to send the reset link. Please try again later.");
+    $("authMessage").textContent=authCopy("කේතය යැවීමට නොහැකි වුණා. ටික වේලාවකින් නැවත උත්සාහ කරන්න.","Unable to send the code. Please try again shortly.");
   }finally{submit.disabled=false;}
 });
 $("resetRequestBack").addEventListener("click",()=>{
   $("authEmail").value=$("resetEmail").value;
   setAuthMode(false);
+});
+$("resetOtpBack").addEventListener("click",()=>{
+  $("resetEmail").value=pendingRecoveryEmail;
+  $("resetOtpForm").hidden=true;$("resetRequestForm").hidden=false;
+  $("authTitle").textContent=authCopy("මුරපදය නැවත සකස් කරන්න","Reset your password");
+  $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. කේතයක් එවන්නම්.","Enter the email address linked to your account. We'll send a verification code.");
+  $("authMessage").textContent="";
+});
+$("resetOtpForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const token=$("resetOtpToken").value.trim();
+  const password=$("resetOtpPassword").value;
+  const confirm=$("resetOtpPasswordConfirm").value;
+  if(!/^\\d{6}$/.test(token)){$("authMessage").textContent=authCopy("ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.","Enter the 6-digit code.");return;}
+  if(password.length<8){$("authMessage").textContent=authCopy("මුරපදය අවම වශයෙන් අකුරු 8ක් විය යුතුයි.","The password must be at least 8 characters.");return;}
+  if(password!==confirm){$("authMessage").textContent=authCopy("මුරපද දෙක ගැළපෙන්නේ නැහැ.","The passwords do not match.");return;}
+  const submit=$("resetOtpSubmit");submit.disabled=true;
+  $("authMessage").textContent=authCopy("කේතය පරීක්ෂා කරමින්...","Verifying code...");
+  try{
+    const {error:verifyError}=await supabaseClient.auth.verifyOtp({email:pendingRecoveryEmail,token,type:"recovery"});
+    if(verifyError)throw verifyError;
+    $("authMessage").textContent=authCopy("මුරපදය සුරකිමින්...","Saving your password...");
+    const {data,error}=await supabaseClient.auth.updateUser({password});
+    if(error)throw error;
+    pendingRecoveryEmail="";$("resetOtpForm").reset();
+    setAuthUI(data.user||currentUser);closeDialog("authDialog");
+    showNotice(authCopy("මුරපදය සාර්ථකව වෙනස් කළා.","Your password has been updated."));
+  }catch(error){
+    console.error("Password recovery OTP failed:",error);
+    $("authMessage").textContent=authCopy("කේතය වැරදියි හෝ කල් ඉකුත් වී ඇත. අලුත් කේතයක් ඉල්ලා නැවත උත්සාහ කරන්න.","The code is invalid or expired. Request a new code and try again.");
+  }finally{submit.disabled=false;}
 });
 $("passwordRecoveryForm").addEventListener("submit",async event=>{
   event.preventDefault();
