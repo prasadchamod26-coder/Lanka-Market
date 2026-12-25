@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
   <script src="i18n.js?v=language-audit-7"></script>
-  <script src="app.js?v=seller-documents-2" defer></script>
+  <script src="app.js?v=password-recovery-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -130,13 +130,13 @@
         <button class="dialog-switch" id="authForgotPassword" type="button" hidden>මුරපදය අමතකද?</button>
       </form>
       <form id="resetRequestForm" class="dialog-form" hidden>
-        <label id="resetEmailLabel">විද්‍යුත් තැපෑල<input id="resetEmail" type="email" required autocomplete="email"></label>
+        <label id="resetEmailLabel"><span id="resetEmailText">විද්‍යුත් තැපෑල</span><input id="resetEmail" type="email" required autocomplete="email"></label>
         <button class="button button-primary" id="resetRequestSubmit" type="submit">මුරපදය නැවත සකස් කිරීමේ සබැඳිය එවන්න</button>
         <button class="dialog-switch" id="resetRequestBack" type="button">ආපසු යන්න</button>
       </form>
       <form id="passwordRecoveryForm" class="dialog-form" hidden>
-        <label id="recoveryPasswordLabel">අලුත් මුරපදය<input id="recoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
-        <label id="recoveryConfirmLabel">අලුත් මුරපදය නැවත ඇතුළත් කරන්න<input id="recoveryPasswordConfirm" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label id="recoveryPasswordLabel"><span id="recoveryPasswordText">අලුත් මුරපදය</span><input id="recoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label id="recoveryConfirmLabel"><span id="recoveryConfirmText">අලුත් මුරපදය නැවත ඇතුළත් කරන්න</span><input id="recoveryPasswordConfirm" type="password" minlength="8" required autocomplete="new-password"></label>
         <button class="button button-primary" id="recoverySubmit" type="submit">අලුත් මුරපදය සුරකින්න</button>
       </form>
       <form id="otpForm" class="dialog-form" hidden>
