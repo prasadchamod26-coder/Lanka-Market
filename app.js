@@ -113,13 +113,23 @@ $("authForm").addEventListener("submit",async e=>{
 });
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
 $("listingForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}
+  e.preventDefault();
+  if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}
+  if(!supabaseClient){$("listingMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ. කරුණාකර පසුව නැවත උත්සාහ කරන්න.";return;}
   const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),status:"pending"};
-  $("listingSubmit").disabled=true;$("listingMessage").textContent="දැන්වීම යොමු කරමින්...";
-  const {error}=await supabaseClient.from("listings").insert(payload);
-  $("listingSubmit").disabled=false;
-  if(error){$("listingMessage").textContent=error.message;return;}
-  $("listingForm").reset();$("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු ප්‍රසිද්ධ වෙයි.";
+  $("listingSubmit").disabled=true;
+  $("listingMessage").textContent="දැන්වීම යොමු කරමින්...";
+  try{
+    const {error}=await supabaseClient.from("listings").insert(payload);
+    if(error)throw error;
+    $("listingForm").reset();
+    $("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු ප්‍රසිද්ධ වෙයි.";
+  }catch(err){
+    console.error("Listing submission failed:",err);
+    $("listingMessage").textContent="දැන්වීම යොමු කිරීමට නොහැකි වුණා. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.";
+  }finally{
+    $("listingSubmit").disabled=false;
+  }
 });
 if(supabaseClient){
   supabaseClient.auth.getSession().then(({data})=>setAuthUI(data.session?.user||null));
