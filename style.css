@@ -211,3 +211,13 @@ body.dialog-open{overflow:hidden}
 .seller-trust-stats span{font-size:11px;color:#68756c}
 .seller-unverified-note{margin:12px 0 0;padding-top:10px;border-top:1px solid #e1e9e2;font-size:11px;line-height:1.7;color:#795b24}
 @media(max-width:420px){.seller-trust-stats{grid-template-columns:1fr}}
+
+/* Phase 10 Step 2 visibility reinforcement */
+.seller-profile-card .seller-trust-info{display:block!important;visibility:visible!important;opacity:1!important;margin:14px 0 18px!important;padding:14px!important;border:1px solid #cbdccf!important;border-radius:12px!important;background:#f4faf5!important;color:#203b29!important}
+.seller-profile-card .seller-trust-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+.seller-profile-card .seller-trust-stats>div{display:flex!important;flex-direction:column!important;gap:5px!important}
+.seller-profile-card .seller-trust-stats span{display:block!important;font-size:12px!important;color:#526457!important}
+.seller-profile-card .seller-trust-stats strong{display:block!important;font-size:16px!important;color:#14532d!important;overflow-wrap:anywhere}
+.seller-profile-card .seller-unverified-note{display:flex!important;flex-direction:column!important;gap:5px!important;margin:12px 0 0!important;padding-top:10px!important;border-top:1px solid #d7e5d9!important;font-size:12px!important;line-height:1.7!important;color:#795b24!important}
+.seller-profile-card .seller-unverified-note strong{font-size:13px!important;color:#795b24!important}
+@media(max-width:420px){.seller-profile-card .seller-trust-stats{grid-template-columns:1fr!important}}
