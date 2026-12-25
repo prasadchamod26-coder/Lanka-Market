@@ -9,7 +9,7 @@ function showState(state){
   $("dashboard").hidden=state!=="dashboard";
   $("accessDenied").hidden=state!=="denied";
 }
-function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("si-LK");}
+function formatDate(value){const date=new Date(value);if(Number.isNaN(date.getTime()))return "";const months=["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"];return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} · ${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;}
 async function checkAdmin(user){
   const checkId=++authCheckId;
   activeUser=user||null;
