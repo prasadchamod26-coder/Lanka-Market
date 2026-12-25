@@ -170,3 +170,19 @@ body.dialog-open{overflow:hidden}
   box-shadow:0 1px 5px #00000012;
   line-height:1;
 }
+
+
+/* Phase 9: saved listings / wishlist */
+.favorite-toggle{display:block;width:100%;margin:0 0 8px;padding:9px 10px;font-size:12px;color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+.favorite-toggle[aria-pressed="true"]{background:#dcfce7;border-color:#86efac}
+.favorite-detail{width:auto;display:inline-flex;margin:0 0 12px}
+.favorites-content{display:grid;gap:12px}
+.favorite-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e5e7eb;border-radius:12px;min-width:0}
+.favorite-thumb{width:84px;height:76px;flex:0 0 84px;object-fit:cover;border-radius:9px;background:#f3f4f6}
+.favorite-placeholder{display:grid;place-items:center;font-size:34px;color:#15803d}
+.favorite-item-info{display:grid;gap:6px;min-width:0;flex:1}
+.favorite-item-info strong{font-size:14px;overflow-wrap:anywhere}
+.favorite-item-info>span{font-size:12px;color:#64748b}
+.favorite-item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.favorite-item-actions .button{padding:8px 10px;font-size:11px}
+@media(max-width:620px){.favorite-item{align-items:flex-start;padding:9px;gap:9px}.favorite-thumb{width:68px;height:68px;flex-basis:68px}.favorite-item-actions .button{flex:1 1 auto}}
