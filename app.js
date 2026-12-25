@@ -141,10 +141,48 @@ async function loadMyListings(){
   return '<article class="my-listing-row"><div class="my-listing-info"><strong>'+escapeHtml(item.title)+'</strong><span>'+formatPrice(Number(item.price))+' · '+escapeHtml(item.district)+' · '+escapeHtml(item.city)+'</span><span class="listing-status status-'+escapeHtml(item.status)+'">'+(labels[item.status]||escapeHtml(item.status))+'</span>'+(item.status==="active"?'<small>සංස්කරණය කළහොත් නැවත Admin අනුමැතිය අවශ්‍ය වේ.</small>':"")+'</div><div class="my-listing-actions">'+(editable?'<button class="button button-outline" type="button" data-edit-listing="'+escapeHtml(item.id)+'">සංස්කරණය</button>':"")+'<button class="button button-danger" type="button" data-delete-listing="'+escapeHtml(item.id)+'">මකන්න</button></div></article>';
  }).join("");
 }
+let editListingPhotoPaths=[],editListingOriginalPhotoPaths=[],editPhotoObjectUrls=[];
+function ensureEditPhotoControls(){
+ const form=$("editListingForm");if($("editListingPhotoControls"))return;
+ const controls=document.createElement("div");controls.id="editListingPhotoControls";controls.className="photo-upload-field";
+ controls.innerHTML='<div class="photo-upload-title" id="editPhotoHeading"></div><p class="photo-upload-help" id="editPhotoHelp"></p><div id="editListingPhotoPreview" class="photo-preview-grid"></div><label class="photo-upload-label" for="editListingImages" id="editPhotoPickerLabel"></label><input class="photo-upload-input" id="editListingImages" type="file" accept="image/jpeg,image/png,image/webp" multiple><button class="button button-outline" id="editClearNewPhotos" type="button" hidden></button>';
+ form.insertBefore(controls,$("editListingSubmit"));
+ $("editListingImages").addEventListener("change",renderEditPhotoPreview);
+ $("editClearNewPhotos").addEventListener("click",()=>{$("editListingImages").value="";renderEditPhotoPreview();});
+ $("editListingPhotoPreview").addEventListener("click",event=>{
+  const remove=event.target.closest("[data-remove-edit-photo]");if(!remove)return;
+  const index=Number(remove.dataset.removeEditPhoto);if(Number.isInteger(index)&&index>=0&&index<editListingPhotoPaths.length){editListingPhotoPaths.splice(index,1);renderEditPhotoPreview();}
+ });
+ const style=document.createElement("style");style.id="edit-photo-control-style";style.textContent="#editListingPhotoPreview .photo-preview-item{position:relative}#editListingPhotoPreview .photo-preview-item button{width:100%;padding:6px;border:1px solid #e7baba;border-radius:7px;background:#fff;color:#a52a2a;font-size:10px;font-weight:700;cursor:pointer}#editListingPhotoControls .photo-upload-help{line-height:1.6}#editListingPhotoControls .photo-upload-label{display:inline-flex;align-items:center;justify-content:center;width:fit-content;min-height:40px;padding:9px 14px;border:1px solid #a9cbb0;border-radius:9px;background:#e5f3e8;color:#14532d;font-size:12px;font-weight:800;cursor:pointer}#editListingPhotoControls .photo-upload-input{display:block;width:100%;padding:9px;border:1px solid #cbdccf;border-radius:9px;background:#fff;font-size:12px}";
+ document.head.append(style);
+}
+function renderEditPhotoPreview(){
+ const box=$("editListingPhotoPreview");if(!box)return;
+ editPhotoObjectUrls.forEach(url=>URL.revokeObjectURL(url));editPhotoObjectUrls=[];
+ const files=Array.from($("editListingImages").files||[]),language=currentLanguage==="en";
+ $("editPhotoHeading").textContent=language?"Listing photos":"දැන්වීමේ ඡායාරූප";
+ $("editPhotoHelp").textContent=language?"Keep, remove or add photos. Up to 5 photos total; JPG, PNG or WEBP, maximum 5 MB each.":"දැනට ඇති ඡායාරූප තියාගන්න, ඉවත් කරන්න හෝ අලුතින් එක් කරන්න. ඡායාරූප 5ක් දක්වා පමණයි. JPG, PNG හෝ WEBP · එකක් උපරිම 5 MB.";
+ $("editPhotoPickerLabel").textContent=language?"Choose photos":"ඡායාරූප තෝරන්න";
+ $("editClearNewPhotos").textContent=language?"Clear newly selected photos":"අලුතින් තෝරාගත් ඡායාරූප ඉවත් කරන්න";
+ $("editClearNewPhotos").hidden=!files.length;box.innerHTML="";
+ editListingPhotoPaths.forEach((path,index)=>{
+  const card=document.createElement("div");card.className="photo-preview-item";
+  const img=document.createElement("img");img.src=supabaseClient.storage.from("listing-images").getPublicUrl(path).data.publicUrl;img.alt=language?"Existing listing photo":"දැනට ඇති දැන්වීමේ ඡායාරූපය";
+  const remove=document.createElement("button");remove.type="button";remove.dataset.removeEditPhoto=String(index);remove.textContent=language?"Remove photo":"ඡායාරූපය ඉවත් කරන්න";
+  card.append(img,remove);box.append(card);
+ });
+ files.forEach(file=>{
+  const card=document.createElement("div");card.className="photo-preview-item";
+  const img=document.createElement("img"),url=URL.createObjectURL(file);editPhotoObjectUrls.push(url);img.src=url;img.alt=file.name;
+  const name=document.createElement("span");name.textContent=(language?"New: ":"අලුත්: ")+file.name;card.append(img,name);box.append(card);
+ });
+}
 function openEditListing(id){
  const item=dashboardListings.find(x=>String(x.id)===String(id));if(!item||!["pending","active","rejected"].includes(item.status))return;
  $("editListingId").value=item.id;$("editListingTitle").value=item.title;$("editListingDescription").value=item.description;$("editListingPrice").value=item.price;$("editListingCategory").value=item.category;updateSubcategorySelect(item.category,"editListingSubcategory",item.subcategory||"");$("editListingDistrict").value=item.district;$("editListingCity").value=item.city;$("editListingPhone").value=item.contact_phone;$("editListingMessage").textContent="";
- closeDialog("dashboardDialog");openDialog("editListingDialog");
+ editListingPhotoPaths=listingImagePaths(item).slice();editListingOriginalPhotoPaths=editListingPhotoPaths.slice();ensureEditPhotoControls();$("editListingImages").value="";
+ $("editListingDialog").querySelector(".dialog-help").textContent=currentLanguage==="en"?"Edited listings are sent for admin review again. Existing photos stay unless you remove them.":"වෙනස් කළ දැන්වීම නැවත පරීක්ෂාවට යොමු වෙනවා. ඔබ ඉවත් නොකළ ඡායාරූප ඒ විදිහටම තියෙනවා.";
+ renderEditPhotoPreview();closeDialog("dashboardDialog");openDialog("editListingDialog");
 }
 async function showMyListings(){if(!currentUser){setAuthMode(false);openDialog("authDialog");return;}openDialog("dashboardDialog");await loadMyListings();}
 async function loadOwnProfile(){
@@ -326,14 +364,34 @@ $("myListingsContent").addEventListener("click",async event=>{
  $("dashboardMessage").textContent="දැන්වීම මකා දැමුවා.";await loadMyListings();await loadLiveListings();
 });
 $("editListingForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!currentUser)return;
- const id=$("editListingId").value,submit=$("editListingSubmit");submit.disabled=true;$("editListingMessage").textContent="වෙනස්කම් සුරකිමින්...";
- const payload={title:$("editListingTitle").value.trim(),description:$("editListingDescription").value.trim(),price:Number($("editListingPrice").value),category:$("editListingCategory").value,district:$("editListingDistrict").value,city:$("editListingCity").value.trim(),contact_phone:$("editListingPhone").value.trim(),subcategory:$("editListingSubcategory").value,status:"pending",updated_at:new Date().toISOString()};
- const {data,error}=await supabaseClient.from("listings").update(payload).eq("id",id).eq("user_id",currentUser.id).select("id").single();
- submit.disabled=false;
- if(error||!data){console.error("Listing update failed:",error);$("editListingMessage").textContent="වෙනස්කම් සුරැකීමට නොහැකි වුණා. දත්ත පරීක්ෂා කර නැවත උත්සාහ කරන්න.";return;}
- closeDialog("editListingDialog");showNotice("වෙනස්කම් සුරැකුණා. දැන්වීම නැවත Admin පරීක්ෂාවට යොමු කළා.");await loadLiveListings();await showMyListings();
+ event.preventDefault();if(!currentUser||!supabaseClient)return;
+ const id=$("editListingId").value,submit=$("editListingSubmit"),files=Array.from($("editListingImages")?.files||[]);
+ if(editListingPhotoPaths.length+files.length>5){$("editListingMessage").textContent=currentLanguage==="en"?"Choose up to 5 photos in total.":"ඡායාරූප 5ක් දක්වා පමණක් තෝරන්න.";return;}
+ if(files.some(file=>!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("editListingMessage").textContent=currentLanguage==="en"?"Choose JPG, PNG or WEBP photos, maximum 5 MB each.":"JPG, PNG හෝ WEBP ඡායාරූප තෝරන්න. එකක් උපරිම 5 MB.";return;}
+ submit.disabled=true;$("editListingMessage").textContent=currentLanguage==="en"?"Saving changes...":"වෙනස්කම් සුරකිමින්...";
+ const uploadedPaths=[];let listingSaved=false;
+ try{
+  for(const file of files){
+   const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+   const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await supabaseClient.storage.from("listing-images").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;uploadedPaths.push(path);
+  }
+  const nextPaths=[...editListingPhotoPaths,...uploadedPaths];
+  const payload={title:$("editListingTitle").value.trim(),description:$("editListingDescription").value.trim(),price:Number($("editListingPrice").value),category:$("editListingCategory").value,district:$("editListingDistrict").value,city:$("editListingCity").value.trim(),contact_phone:$("editListingPhone").value.trim(),subcategory:$("editListingSubcategory").value,image_paths:nextPaths,image_path:nextPaths[0]||null,status:"pending",updated_at:new Date().toISOString()};
+  const {data,error}=await supabaseClient.from("listings").update(payload).eq("id",id).eq("user_id",currentUser.id).select("id").single();
+  if(error||!data)throw error||new Error("Listing update returned no row.");
+  listingSaved=true;
+ }catch(error){
+  if(!listingSaved&&uploadedPaths.length){const {error:cleanupError}=await supabaseClient.storage.from("listing-images").remove(uploadedPaths);if(cleanupError)console.error("New listing photo cleanup failed:",cleanupError);}
+  console.error("Listing update failed:",error);$("editListingMessage").textContent=currentLanguage==="en"?"Could not save changes or photos. Please try again.":"වෙනස්කම් හෝ ඡායාරූප සුරැකීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";
+  submit.disabled=false;return;
+ }
+ const removedPaths=editListingOriginalPhotoPaths.filter(path=>!editListingPhotoPaths.includes(path));
+ if(removedPaths.length){const {error:removeError}=await supabaseClient.storage.from("listing-images").remove(removedPaths);if(removeError)console.error("Removed listing photo cleanup failed:",removeError);}
+ submit.disabled=false;closeDialog("editListingDialog");showNotice(currentLanguage==="en"?"Changes saved. The listing was sent for admin review again.":"වෙනස්කම් සුරැකුණා. දැන්වීම නැවත පරීක්ෂාවට යොමු කළා.");await loadLiveListings();await showMyListings();
 });
+
 $("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
 function previewListingPhotos(){const files=Array.from($("listingImage").files||[]),box=$("listingImagePreview");box.innerHTML="";if(files.length>5){$("listingImage").value="";box.hidden=true;$("listingMessage").textContent="ඡායාරූප 5ක් පමණක් තෝරන්න.";return;}for(const file of files){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("listingImage").value="";box.hidden=true;$("listingMessage").textContent="JPG, PNG හෝ WEBP ඡායාරූප තෝරන්න. එකක් උපරිම 5 MB.";return;}const card=document.createElement("div");card.className="photo-preview-item";const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt=file.name;const name=document.createElement("span");name.textContent=file.name;card.append(img,name);box.append(card);}box.hidden=!files.length;$("listingMessage").textContent="";}
 $("listingImage").addEventListener("change",previewListingPhotos);
