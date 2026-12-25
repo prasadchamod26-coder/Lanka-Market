@@ -1,9 +1,10 @@
 const config=window.LANKA_MARKET_SUPABASE;
 const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
-let activeUser=null,authCheckId=0,busy=false,currentLanguage="si";
+let activeUser=null,authCheckId=0,busy=false,currentLanguage=window.lankaUiLanguage?window.lankaUiLanguage():"si";
 function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";}
 $("adminLanguageToggle").addEventListener("click",()=>setAdminLanguage(currentLanguage==="si"?"en":"si"));
+setAdminLanguage(currentLanguage);
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showMessage(id,message){$(id).textContent=message||"";}
 function showState(state){
