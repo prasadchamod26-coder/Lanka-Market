@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=seller-verification-1">
+  <link rel="stylesheet" href="style.css?v=seller-documents-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
   <script src="i18n.js?v=language-audit-7"></script>
-  <script src="app.js?v=seller-verification-1" defer></script>
+  <script src="app.js?v=seller-documents-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -251,6 +251,27 @@
         <label class="profile-visibility"><input id="profileIsPublic" type="checkbox" checked> මගේ විකුණුම්කරු පැතිකඩ පොදුවේ පෙන්වන්න</label>
         <button class="button button-primary" id="profileSaveButton" type="submit">පැතිකඩ සුරකින්න</button>
       </form>
+      <section class="seller-verification-upload" id="sellerVerificationPanel" aria-labelledby="sellerVerificationTitle">
+        <h3 id="sellerVerificationTitle">අනන්‍යතාව තහවුරු කරගන්න</h3>
+        <p id="sellerVerificationIntro">ඔබගේ අනන්‍යතාව පරීක්ෂා කිරීම සඳහා රජයෙන් නිකුත් කළ ඡායාරූප සහිත ලේඛනයක් යවන්න. මෙය Adminට පමණක් පෙනේ.</p>
+        <div id="sellerVerificationStatus" class="verification-upload-status" aria-live="polite"></div>
+        <form id="sellerVerificationForm" class="dialog-form">
+          <label><span id="verificationDocumentTypeLabel">ලේඛන වර්ගය</span>
+            <select id="verificationDocumentType" required>
+              <option value="nic">ජාතික හැඳුනුම්පත (NIC)</option>
+              <option value="passport">විදේශ ගමන් බලපත්‍රය (Passport)</option>
+              <option value="driving_license">රියදුරු බලපත්‍රය</option>
+            </select>
+          </label>
+          <label><span id="verificationFilesLabel">ලේඛනයේ ඡායාරූප (ඉදිරිපස / පිටුපස)</span>
+            <input id="verificationDocumentFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple required>
+          </label>
+          <p class="verification-upload-hint" id="verificationUploadHint">JPG, PNG, WEBP හෝ PDF. උපරිම ගොනු 2ක්; එක් ගොනුවක් 5 MB දක්වා.</p>
+          <p class="verification-upload-hint" id="verificationPrivacyHint">ලේඛන Public වෙන්නේ නැහැ. පරීක්ෂාවෙන් පසු Admin විසින් මකා දමන තුරු ආරක්ෂිතව තබාගනී.</p>
+          <button class="button button-primary" id="verificationSubmitButton" type="submit">පරීක්ෂාව සඳහා යවන්න</button>
+        </form>
+        <p id="sellerVerificationMessage" class="dialog-message" role="status"></p>
+      </section>
       <p id="profileMessage" class="dialog-message" role="status"></p>
     </div>
   </section>
