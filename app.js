@@ -325,6 +325,8 @@ function showPasswordRecoveryForm(){
   $("authForgotPassword").hidden=true;$("accountActions").hidden=true;
   $("authTitle").textContent=authCopy("අලුත් මුරපදයක් සකස් කරන්න","Choose a new password");
   $("authHelp").textContent=authCopy("ඔබගේ ගිණුම සඳහා අලුත් මුරපදයක් ඇතුළත් කරන්න.","Enter a new password for your account.");
+  $("recoveryPasswordText").textContent=authCopy("අලුත් මුරපදය","New password");
+  $("recoveryConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
   $("authMessage").textContent="";
   $("recoveryPassword").value="";$("recoveryPasswordConfirm").value="";
   openDialog("authDialog");
@@ -356,7 +358,8 @@ $("authForgotPassword").addEventListener("click",()=>{
   $("authForm").hidden=true;$("authSwitch").hidden=true;$("otpForm").hidden=true;
   $("resetRequestForm").hidden=false;$("passwordRecoveryForm").hidden=true;
   $("authTitle").textContent=authCopy("මුරපදය නැවත සකස් කරන්න","Reset your password");
-  $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We'll send a reset link.");
+  $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We\'ll send a reset link.");
+  $("resetEmailText").textContent=authCopy("විද්‍යුත් තැපෑල","Email address");
   $("authMessage").textContent="";
 });
 $("resetRequestForm").addEventListener("submit",async event=>{
