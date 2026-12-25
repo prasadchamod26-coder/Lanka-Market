@@ -32,7 +32,7 @@ The public website is a working frontend prototype. It is not yet a complete pro
 4. New submissions are marked `pending` and are not shown publicly.
 5. An authorized admin can review pending listings at `admin.html`, then approve or reject them. Only an account explicitly assigned the `admin` role in the private database role table can use these controls.
 
-Email verification behavior depends on the Supabase Auth project settings. A complete real-account signup, email-confirmation, sign-in, and listing-submission test has not yet been performed.
+New sign-ups use a six-digit email OTP in the website. In Supabase Dashboard, edit Authentication > Email Templates > Confirm sign up so the message includes `{{ .Token }}` (and does not rely on a confirmation link). Example body: `<h2>Confirm your Lanka Market email</h2><p>Enter this six-digit code on Lanka Market to activate your account:</p><h1>{{ .Token }}</h1><p>This code expires according to the project's Email OTP expiry setting.</p>`. Keep email confirmations enabled. If the hosted project's built-in email service does not allow template edits, configure custom SMTP or a Send Email Hook before expecting OTP emails. A complete real-account OTP signup, sign-in, and listing-submission test has not yet been performed.
 
 ## Not implemented yet
 
