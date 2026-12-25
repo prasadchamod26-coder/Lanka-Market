@@ -352,5 +352,6 @@ if(supabaseClient){
   setAuthUI(null);
   console.error("Supabase configuration or SDK is missing.");
 }
+setLanguage(currentLanguage);
 $("currentYear").textContent=new Date().getFullYear();
 renderListings();
