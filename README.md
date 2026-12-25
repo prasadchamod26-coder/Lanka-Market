@@ -13,7 +13,7 @@ The public website is a working frontend prototype. It is not yet a complete pro
 ## Implemented
 
 - Responsive Sinhala-first homepage with Sinhala / English interface switching.
-- Marketplace categories, keyword search, district filtering (currently a limited set in the homepage filter), and price sorting.
+- Marketplace categories, keyword search, district filtering across all 25 Sri Lankan districts, and price sorting.
 - Eight clearly labelled sample listings.
 - Supabase project connection using a browser-safe publishable key.
 - Email/password sign-up and sign-in interface.
@@ -38,7 +38,6 @@ Email verification behavior depends on the Supabase Auth project settings. A com
 - Seller profile pages and listing edit/delete screens.
 - Admin/moderator dashboard and safe approval/rejection workflow.
 - User reporting and scam-report handling.
-- Full district coverage in the homepage district filter.
 - Password reset and complete account recovery UX.
 - Live end-to-end browser testing on desktop and mobile.
 - Production security review and release readiness checks.
