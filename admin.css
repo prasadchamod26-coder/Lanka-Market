@@ -13,3 +13,10 @@
 @media(max-width:600px){.report-topline{align-items:flex-start;flex-direction:column}.report-actions{display:grid}.report-actions .button{width:100%}}
 
 .admin-header-actions{display:flex;align-items:center;gap:14px}.admin-header-actions .language-btn{border:1px solid #cbd8ce;border-radius:8px;background:#fff;color:#14532d;padding:7px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}@media(max-width:600px){.admin-header-actions{gap:8px}.admin-header-actions .language-btn{padding:6px 8px}}
+
+.verification-section{margin-top:38px;padding-top:24px;border-top:1px solid #e5ece6}
+.seller-verification-card .verified-status{background:#e8f5eb;color:#176334}
+.seller-verification-card .unverified-status{background:#fff5e5;color:#795b24}
+.seller-verification-card .listing-meta{margin-top:8px}
+.seller-verification-card .listing-actions .button.reject{background:#fff;border:1px solid #d7b3b3;color:#9c3333}
+@media(max-width:600px){.seller-verification-card .listing-actions{display:grid}.seller-verification-card .listing-actions .button{width:100%}}
