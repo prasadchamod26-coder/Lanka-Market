@@ -84,6 +84,7 @@ function setAuthMode(signup){
 }
 
 grid.addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
+$("detailsContent").addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
 $("categoryGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-category]");if(!button)return;
   activeCategory=button.dataset.category;
