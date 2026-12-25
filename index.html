@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=phase5-1">
+  <link rel="stylesheet" href="style.css?v=phase6-1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js?v=phase5-1" defer></script>
+  <script src="app.js?v=phase6-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -134,7 +134,7 @@
         <button class="dialog-switch" id="otpBack" type="button">ආපසු යන්න</button>
       </form>
       <button class="dialog-switch" id="authSwitch" type="button">ගිණුමක් නැද්ද? ලියාපදිංචි වන්න</button>
-      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
+      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-primary" id="myListingsButton" type="button">මගේ දැන්වීම්</button><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
       <p class="dialog-message" id="authMessage" role="status"></p>
     </div>
   </section>
@@ -164,6 +164,37 @@
         <button class="button button-primary" type="submit" id="listingSubmit">දැන්වීම යොමු කරන්න</button>
       </form>
       <p class="dialog-message" id="listingMessage" role="status"></p>
+    </div>
+  </section>
+  <section class="dialog-backdrop" id="dashboardDialog" hidden aria-label="මගේ දැන්වීම්">
+    <div class="dialog-card dialog-wide dashboard-card">
+      <button class="dialog-close" type="button" data-close="dashboardDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2>මගේ දැන්වීම්</h2>
+      <p class="dialog-help">ඔබ පළ කළ දැන්වීම්වල තත්ත්වය බලන්න, සංස්කරණය කරන්න හෝ ඉවත් කරන්න.</p>
+      <div id="myListingsSummary" class="dashboard-summary"></div>
+      <div id="myListingsContent" class="my-listings-content" aria-live="polite"></div>
+      <p id="dashboardMessage" class="dialog-message" role="status"></p>
+    </div>
+  </section>
+  <section class="dialog-backdrop" id="editListingDialog" hidden aria-label="දැන්වීම සංස්කරණය">
+    <div class="dialog-card dialog-wide">
+      <button class="dialog-close" type="button" data-close="editListingDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2>දැන්වීම සංස්කරණය කරන්න</h2>
+      <p class="dialog-help">සංස්කරණය කළ දැන්වීම නැවත Admin පරීක්ෂාවට යොමු වේ. ඡායාරූපය දැනට පවතින ආකාරයෙන්ම තබාගනී.</p>
+      <form id="editListingForm" class="dialog-form">
+        <input id="editListingId" type="hidden">
+        <label>දැන්වීම් මාතෘකාව<input id="editListingTitle" required minlength="5" maxlength="120"></label>
+        <label>විස්තර<textarea id="editListingDescription" required minlength="10" maxlength="5000" rows="4"></textarea></label>
+        <div class="dialog-grid">
+          <label>මිල (රු.)<input id="editListingPrice" type="number" min="0" step="0.01" required></label>
+          <label>කාණ්ඩය<select id="editListingCategory" required><option value="property">ඉඩම් හා දේපළ</option><option value="vehicles">වාහන</option><option value="electronics">ඉලෙක්ට්‍රොනික</option><option value="home">ගෘහ භාණ්ඩ</option><option value="fashion">ඇඳුම් හා විලාසිතා</option><option value="agriculture">කෘෂිකර්ම</option><option value="other">වෙනත්</option></select></label>
+          <label>දිස්ත්‍රික්කය<select id="editListingDistrict" required><option>Ampara</option><option>Anuradhapura</option><option>Badulla</option><option>Batticaloa</option><option>Colombo</option><option>Galle</option><option>Gampaha</option><option>Hambantota</option><option>Jaffna</option><option>Kalutara</option><option>Kandy</option><option>Kegalle</option><option>Kilinochchi</option><option>Kurunegala</option><option>Mannar</option><option>Matale</option><option>Matara</option><option>Monaragala</option><option>Mullaitivu</option><option>Nuwara Eliya</option><option>Polonnaruwa</option><option>Puttalam</option><option>Ratnapura</option><option>Trincomalee</option><option>Vavuniya</option></select></label>
+          <label>නගරය / ප්‍රදේශය<input id="editListingCity" required minlength="2" maxlength="100"></label>
+        </div>
+        <label>දුරකථන අංකය<input id="editListingPhone" type="tel" required maxlength="20" placeholder="07XXXXXXXX"></label>
+        <button class="button button-primary" id="editListingSubmit" type="submit">වෙනස්කම් සුරකින්න</button>
+      </form>
+      <p id="editListingMessage" class="dialog-message" role="status"></p>
     </div>
   </section>
   <section class="dialog-backdrop" id="detailsDialog" hidden aria-label="දැන්වීමේ විස්තර"><div class="dialog-card dialog-wide details-card"><button class="dialog-close" type="button" data-close="detailsDialog" aria-label="Close">×</button><div id="detailsContent"></div></div></section>
