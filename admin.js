@@ -2,8 +2,8 @@ const config=window.LANKA_MARKET_SUPABASE;
 const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
 let activeUser=null,authCheckId=0,busy=false,currentLanguage=window.lankaUiLanguage?window.lankaUiLanguage():"si";
-function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";const labels=language==="si"?{heading:"විකුණුම්කරුගේ අනන්‍යතාව පරීක්ෂා කිරීම",intro:"ලේඛන වෙනම පරීක්ෂා කර ඇති විකුණුම්කරුවන් පමණක් තහවුරු කරන්න. මෙහි ලේඛන upload නොකරන්න.",refresh:"නැවත පූරණය",empty:"පැතිකඩ කිසිවක් හමු වුණේ නැහැ."}:{heading:"Seller identity checks",intro:"Only verify sellers whose documents have been checked separately. Do not upload documents here.",refresh:"Refresh",empty:"No seller profiles found."};if($("sellerVerificationHeading"))$("sellerVerificationHeading").textContent=labels.heading;if($("sellerVerificationIntro"))$("sellerVerificationIntro").textContent=labels.intro;if($("refreshSellersButton"))$("refreshSellersButton").textContent=labels.refresh;if($("emptySellers"))$("emptySellers").textContent=labels.empty;}
-$("adminLanguageToggle").addEventListener("click",()=>setAdminLanguage(currentLanguage==="si"?"en":"si"));
+function setAdminLanguage(language){currentLanguage=language;document.documentElement.lang=language;if(window.lankaTranslateUi)window.lankaTranslateUi(language);$("adminLanguageToggle").textContent=language==="si"?"EN":"සිං";const labels=language==="si"?{heading:"විකුණුම්කරුගේ අනන්‍යතාව පරීක්ෂා කිරීම",intro:"ලේඛන වෙනම පරීක්ෂා කර ඇති විකුණුම්කරුවන් පමණක් තහවුරු කරන්න. මෙහි ලේඛන upload නොකරන්න.",refresh:"නැවත පූරණය",empty:"පැතිකඩ කිසිවක් හමු වුණේ නැහැ."}:{heading:"Seller identity checks",intro:"Only verify sellers whose documents have been checked separately. Do not upload documents here.",refresh:"Refresh",empty:"No seller profiles found."};if($("documentRequestsHeading"))$("documentRequestsHeading").textContent=language==="si"?"ලැබුණු අනන්‍යතා ලේඛන":"Submitted identity documents";if($("documentRequestsIntro"))$("documentRequestsIntro").textContent=language==="si"?"විකුණුම්කරුවන් එවූ ලේඛන මෙහි ආරක්ෂිතව පරීක්ෂා කරන්න. ලේඛන Public වෙන්නේ නැහැ.":"Securely review seller-submitted documents here. Documents are not public.";if($("refreshDocumentRequestsButton"))$("refreshDocumentRequestsButton").textContent=language==="si"?"ආයෙත් බලන්න":"Refresh";if($("emptyDocumentRequests"))$("emptyDocumentRequests").textContent=language==="si"?"දැනට පරීක්ෂා කිරීමට ලේඛන නැහැ.":"No documents waiting for review.";if($("sellerVerificationHeading"))$("sellerVerificationHeading").textContent=labels.heading;if($("sellerVerificationIntro"))$("sellerVerificationIntro").textContent=labels.intro;if($("refreshSellersButton"))$("refreshSellersButton").textContent=labels.refresh;if($("emptySellers"))$("emptySellers").textContent=labels.empty;}
+$("adminLanguageToggle").addEventListener("click",()=>{setAdminLanguage(currentLanguage==="si"?"en":"si");if(activeUser){loadDocumentRequests();loadSellers();}});
 setAdminLanguage(currentLanguage);
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showMessage(id,message){$(id).textContent=message||"";}
@@ -28,6 +28,8 @@ async function checkAdmin(user){
     showState("dashboard");
     await loadPending();
     await loadReports();
+    await loadDocumentRequests();
+    await loadSellers();
   }catch(error){
     if(checkId===authCheckId)showMessage("loginMessage","අවසරය පරීක්ෂා කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
     console.error("Admin authorization check failed:",error);
@@ -61,6 +63,75 @@ async function loadPending(){
     </div>
   </article>`;
   }).join("");
+}
+async function loadDocumentRequests(){
+ showMessage("documentRequestsMessage","");
+ $("documentRequestsList").innerHTML="";
+ $("emptyDocumentRequests").hidden=true;
+ const {data:requests,error}=await client.from("seller_verification_requests")
+  .select("id,seller_id,document_type,storage_paths,status,submitted_at,reviewed_at,admin_note,documents_deleted_at")
+  .order("submitted_at",{ascending:false}).limit(100);
+ if(error){showMessage("documentRequestsMessage",currentLanguage==="si"?"ලේඛන ලබාගැනීමට නොහැකි වුණා.":"Could not load document requests.");console.error("Document requests load failed:",error);return;}
+ if(!requests||!requests.length){$("emptyDocumentRequests").hidden=false;return;}
+ const sellerIds=[...new Set(requests.map(item=>item.seller_id))];
+ const {data:profiles,error:profileError}=await client.from("profiles").select("id,display_name,phone,district,city").in("id",sellerIds);
+ if(profileError)console.error("Verification seller profiles load failed:",profileError);
+ const profileMap=new Map((profiles||[]).map(item=>[item.id,item]));
+ const cards=await Promise.all(requests.map(async request=>{
+  const seller=profileMap.get(request.seller_id)||{};
+  const paths=Array.isArray(request.storage_paths)?request.storage_paths:[];
+  const links=[];
+  for(let i=0;i<paths.length;i++){
+   const {data,error}=await client.storage.from("seller-verification-documents").createSignedUrl(paths[i],300);
+   if(!error&&data?.signedUrl)links.push('<a class="document-file-link" href="'+escapeHtml(data.signedUrl)+'" target="_blank" rel="noopener noreferrer">'+(currentLanguage==="si"?"ලේඛනය":"Document")+' '+(i+1)+' · '+(paths[i].toLowerCase().endsWith(".pdf")?"PDF":"Image")+'</a>');
+  }
+  const typeLabels={nic:currentLanguage==="si"?"ජාතික හැඳුනුම්පත":"National ID",passport:currentLanguage==="si"?"විදේශ ගමන් බලපත්‍රය":"Passport",driving_license:currentLanguage==="si"?"රියදුරු බලපත්‍රය":"Driving licence"};
+  const statusLabels={pending:currentLanguage==="si"?"පරීක්ෂාවට නියමිතයි":"Pending",approved:currentLanguage==="si"?"අනුමතයි":"Approved",rejected:currentLanguage==="si"?"ප්‍රතික්ෂේප කළා":"Rejected"};
+  let card='<article class="listing document-request-card" data-document-request-id="'+escapeHtml(request.id)+'">';
+  card+='<div class="report-topline"><strong>'+escapeHtml(seller.display_name||"Seller")+'</strong><span class="report-status '+(request.status==="pending"?"unverified-status":"verified-status")+'">'+(statusLabels[request.status]||request.status)+'</span></div>';
+  card+='<div class="listing-meta"><span>'+escapeHtml(seller.phone||"—")+'</span><span>'+escapeHtml([seller.city,seller.district].filter(Boolean).join(" · ")||"—")+'</span><span>'+escapeHtml(typeLabels[request.document_type]||request.document_type)+'</span><span>'+escapeHtml(currentLanguage==="si"?"යැවූ දිනය: ":"Submitted: ")+escapeHtml(formatDate(request.submitted_at))+'</span></div>';
+  card+='<div class="document-file-list">'+(links.length?links.join(""):(currentLanguage==="si"?"ලේඛන ගොනු නැහැ / මකා දමා ඇත.":"No document files / files deleted."))+'</div>';
+  if(request.status==="pending"){
+   card+='<label class="report-note-label">'+(currentLanguage==="si"?"පරීක්ෂා කිරීමේ සටහන":"Review note")+'<textarea data-document-note maxlength="500" placeholder="'+(currentLanguage==="si"?"ලේඛන පරීක්ෂා කළ ආකාරය කෙටියෙන් ලියන්න...":"Briefly explain the document review...")+'"></textarea></label>';
+   card+='<div class="listing-actions"><button class="button" type="button" data-document-action="approve">'+(currentLanguage==="si"?"අනුමත කර තහවුරු කරන්න":"Approve & verify")+'</button><button class="button reject" type="button" data-document-action="reject">'+(currentLanguage==="si"?"ප්‍රතික්ෂේප කරන්න":"Reject")+'</button></div>';
+  }else{
+   card+='<div class="listing-meta"><span>'+escapeHtml(currentLanguage==="si"?"පරීක්ෂා කළ සටහන: ":"Admin note: ")+escapeHtml(request.admin_note||"—")+'</span></div>';
+   if(paths.length)card+='<div class="listing-actions"><button class="button reject" type="button" data-document-action="delete">'+(currentLanguage==="si"?"පරීක්ෂා කළ ලේඛන මකා දමන්න":"Delete reviewed documents")+'</button></div>';
+   else card+='<p class="verification-deleted-note">'+(currentLanguage==="si"?"ලේඛන මකා දමා ඇත.":"Documents deleted.")+'</p>';
+  }
+  return card+'</article>';
+ }));
+ $("documentRequestsList").innerHTML=cards.join("");
+}
+async function handleDocumentRequestAction(card,action,button){
+ if(busy)return;
+ const requestId=card.dataset.documentRequestId;
+ if(action==="delete"){
+  if(!window.confirm(currentLanguage==="si"?"මෙම පරීක්ෂා කළ ලේඛන ස්ථිරවම මකා දමන්නද?":"Permanently delete these reviewed documents?"))return;
+  busy=true;button.disabled=true;
+  try{
+   const {data:request,error:loadError}=await client.from("seller_verification_requests").select("storage_paths,status").eq("id",requestId).single();
+   if(loadError)throw loadError;
+   if(request.status==="pending")throw new Error("Cannot delete pending documents.");
+   const paths=request.storage_paths||[];
+   if(paths.length){const {error:removeError}=await client.storage.from("seller-verification-documents").remove(paths);if(removeError)throw removeError;}
+   const {error:updateError}=await client.from("seller_verification_requests").update({storage_paths:[],documents_deleted_at:new Date().toISOString()}).eq("id",requestId);
+   if(updateError)throw updateError;
+   await loadDocumentRequests();
+  }catch(error){console.error("Reviewed document deletion failed:",error);showMessage("documentRequestsMessage",currentLanguage==="si"?"ලේඛන මකා දැමීමට නොහැකි වුණා.":"Could not delete documents.");button.disabled=false;}
+  finally{busy=false;}
+  return;
+ }
+ const note=card.querySelector("[data-document-note]")?.value.trim()||"";
+ if(note.length<5||note.length>500){showMessage("documentRequestsMessage",currentLanguage==="si"?"අවම අකුරු 5ක් සහිත පරීක්ෂා කිරීමේ සටහනක් ඇතුළත් කරන්න.":"Enter a review note between 5 and 500 characters.");return;}
+ busy=true;button.disabled=true;
+ try{
+  const {data,error}=await client.rpc("admin_review_seller_document_request",{target_request_id:requestId,approve_request:action==="approve",review_note:note});
+  if(error)throw error;if(data!==true)throw new Error("Review was not confirmed.");
+  showMessage("documentRequestsMessage",action==="approve"?(currentLanguage==="si"?"ලේඛන අනුමත කර විකුණුම්කරු තහවුරු කළා.":"Documents approved and seller verified."):(currentLanguage==="si"?"ලේඛන ප්‍රතික්ෂේප කළා.":"Documents rejected."));
+  await loadDocumentRequests();await loadSellers();
+ }catch(error){console.error("Document review failed:",error);showMessage("documentRequestsMessage",currentLanguage==="si"?"පරීක්ෂාව සුරැකීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.":"Could not save the review. Please try again.");button.disabled=false;}
+ finally{busy=false;}
 }
 async function loadSellers(){
  showMessage("sellersMessage","");
@@ -194,6 +265,8 @@ $("sellerVerificationList").addEventListener("click",event=>{
  const card=button.closest("[data-seller-id]");if(card)setSellerVerification(card,button.dataset.verificationAction,button);
 });
 $("refreshSellersButton").addEventListener("click",loadSellers);
+$("refreshDocumentRequestsButton").addEventListener("click",loadDocumentRequests);
+$("documentRequestsList").addEventListener("click",event=>{const button=event.target.closest("button[data-document-action]");if(!button)return;const card=button.closest("[data-document-request-id]");if(card)handleDocumentRequestAction(card,button.dataset.documentAction,button);});
 $("reportsList").addEventListener("click",event=>{
  const button=event.target.closest("button[data-report-action]");if(!button)return;
  const card=button.closest("[data-report-id]");if(card)handleReportAction(card.dataset.reportId,card.dataset.listingId,button.dataset.reportAction,card,button);
