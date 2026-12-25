@@ -34,14 +34,18 @@ async function loadPending(){
   $("pendingList").innerHTML="";
   $("emptyPending").hidden=true;
   const {data,error}=await client.from("listings")
-    .select("id,title,description,price,category,district,city,contact_phone,created_at")
+    .select("id,title,description,price,category,district,city,contact_phone,image_path,created_at")
     .eq("status","pending").order("created_at",{ascending:true}).limit(100);
   if(error){
     showMessage("dashboardMessage","දැන්වීම් ලබාගැනීමට නොහැකි වුණා. නැවත පූරණය කරන්න.");
     console.error("Pending listings load failed:",error);return;
   }
   if(!data.length){$("emptyPending").hidden=false;return;}
-  $("pendingList").innerHTML=data.map(item=>`<article class="listing" data-listing-id="${escapeHtml(item.id)}">
+  $("pendingList").innerHTML=data.map(item=>{
+    const imageUrl=item.image_path?client.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";
+    const image=imageUrl?`<img class="pending-image" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">`:"";
+    return `<article class="listing" data-listing-id="${escapeHtml(item.id)}">
+    ${image}
     <h3>${escapeHtml(item.title)}</h3>
     <div class="listing-price">Rs. ${new Intl.NumberFormat("en-LK").format(Number(item.price))}</div>
     <div class="listing-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.district)} · ${escapeHtml(item.city)}</span><span>${escapeHtml(formatDate(item.created_at))}</span></div>
@@ -51,7 +55,8 @@ async function loadPending(){
       <button class="button" type="button" data-status="active">අනුමත කරන්න</button>
       <button class="button reject" type="button" data-status="rejected">ප්‍රතික්ෂේප කරන්න</button>
     </div>
-  </article>`).join("");
+  </article>`;
+  }).join("");
 }
 async function moderateListing(id,status,button){
   if(busy)return;
