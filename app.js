@@ -313,7 +313,7 @@ function updateAuthCopy(){
   $("resetEmailText").textContent=authCopy("විද්‍යුත් තැපෑල","Email address");
   $("resetRequestSubmit").textContent=authCopy("කේතයක් Email කරන්න","Send code by email");
   $("resetRequestBack").textContent=authCopy("ආපසු යන්න","Back to sign in");
-  $("resetOtpCodeText").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 6ක කේතය","6-digit code sent to your email");
+  $("resetOtpCodeText").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 8ක කේතය","8-digit code sent to your email");
   $("resetOtpPasswordText").textContent=authCopy("අලුත් මුරපදය","New password");
   $("resetOtpConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
   $("resetOtpSubmit").textContent=authCopy("කේතය තහවුරු කර මුරපදය වෙනස් කරන්න","Verify code and change password");
@@ -403,7 +403,7 @@ $("resetRequestForm").addEventListener("submit",async event=>{
     $("resetRequestForm").hidden=true;$("resetOtpForm").hidden=false;
     $("resetOtpToken").value="";$("resetOtpPassword").value="";$("resetOtpPasswordConfirm").value="";
     $("authTitle").textContent=authCopy("Email කේතය ඇතුළත් කරන්න","Enter your email code");
-    $("authHelp").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 6ක කේතය සහ අලුත් මුරපදය ඇතුළත් කරන්න.","Enter the 6-digit code sent to your email and choose a new password.");
+    $("authHelp").textContent=authCopy("Email එකට ලැබුණු ඉලක්කම් 8ක කේතය සහ අලුත් මුරපදය ඇතුළත් කරන්න.","Enter the 8-digit code sent to your email and choose a new password.");
     updateAuthCopy();
     $("authMessage").textContent=authCopy("ඔබගේ Email එකට කේතයක් එවා තිබේ නම්, එය මෙහි ඇතුළත් කරන්න.","If an account exists for this email, a code has been sent. Enter it here.");
   }catch(error){
