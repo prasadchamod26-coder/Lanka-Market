@@ -123,7 +123,8 @@ function setAuthUI(user){
   $("postAdButton").textContent=currentLanguage==="si"?"+ දැන්වීමක් පළ කරන්න":"+ Post an ad";
   $("authTitle").textContent=user?"ඔබගේ ගිණුම":"ගිණුමට පිවිසෙන්න";
   $("authHelp").textContent=user?"ඔබ Lanka Market වෙත පිවිසී ඇත.":"ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
-  $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("otpForm").hidden=true;$("accountActions").hidden=!user;
+  $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("authForgotPassword").hidden=!!user||$("authForm").dataset.mode==="signup";
+  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("passwordRecoveryForm").hidden=true;$("accountActions").hidden=!user;
   $("signedInEmail").textContent=user?.email||"";
 }
 let dashboardListings=[];
@@ -304,15 +305,29 @@ async function openSellerProfile(userId){
  $("sellerProfileContent").innerHTML='<span class="eyebrow">Lanka Market · විකුණුම්කරු</span><div class="seller-profile-heading"><div class="seller-profile-avatar">'+escapeHtml((profile.display_name||"L").trim().charAt(0).toUpperCase())+'</div><div><h2>'+name+'</h2><div class="seller-profile-location">'+escapeHtml([profile.city,profile.district].filter(Boolean).join(" · ")||"ශ්‍රී ලංකාව")+'</div></div></div>'+trustInfo+(profile.bio?'<div class="seller-profile-bio">'+escapeHtml(profile.bio)+'</div>':"")+(wa?'<a class="seller-profile-contact" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp මගින් අමතන්න</a>':"")+'<h3>සක්‍රිය දැන්වීම් ('+(listings?.length||0)+')</h3>'+(listError?'<p class="seller-profile-empty">දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>':listings?.length?'<div class="seller-profile-listings">'+listings.map(x=>'<button type="button" class="seller-profile-listing" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+' · '+escapeHtml(x.city||x.district||"")+'</strong><span>'+formatPrice(Number(x.price))+' · '+(currentLanguage==="si"?"විස්තර බලන්න":"View details")+'</span></button>').join("")+'</div>':'<p class="seller-profile-empty">දැනට සක්‍රිය දැන්වීම් නැහැ.</p>');
 }
 
+function authCopy(si,en){return currentLanguage==="si"?si:en;}
 function setAuthMode(signup){
-  $("otpForm").hidden=true;$("authForm").hidden=false;
+  $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("passwordRecoveryForm").hidden=true;
+  $("authForm").hidden=false;$("authSwitch").hidden=false;
   $("authForm").dataset.mode=signup?"signup":"login";
-  $("authTitle").textContent=signup?"අලුත් ගිණුමක් සාදන්න":"ගිණුමට පිවිසෙන්න";
-  $("authSubmit").textContent=signup?"ලියාපදිංචි වන්න":"පිවිසෙන්න";
+  $("authTitle").textContent=signup?authCopy("අලුත් ගිණුමක් සාදන්න","Create an account"):authCopy("ගිණුමට පිවිසෙන්න","Sign in to your account");
+  $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.","Sign in or create a new account.");
+  $("authSubmit").textContent=signup?authCopy("ලියාපදිංචි වන්න","Sign up"):authCopy("පිවිසෙන්න","Sign in");
   $("authNameWrap").hidden=!signup;
   $("authPassword").autocomplete=signup?"new-password":"current-password";
-  $("authSwitch").textContent=signup?"දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න":"ගිණුමක් නැද්ද? ලියාපදිංචි වන්න";
+  $("authSwitch").textContent=signup?authCopy("දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න","Already have an account? Sign in"):authCopy("ගිණුමක් නැද්ද? ලියාපදිංචි වන්න","Don't have an account? Sign up");
+  $("authForgotPassword").hidden=signup;
   $("authMessage").textContent="";
+}
+function showPasswordRecoveryForm(){
+  $("authForm").hidden=true;$("otpForm").hidden=true;$("resetRequestForm").hidden=true;
+  $("passwordRecoveryForm").hidden=false;$("authSwitch").hidden=true;
+  $("authForgotPassword").hidden=true;$("accountActions").hidden=true;
+  $("authTitle").textContent=authCopy("අලුත් මුරපදයක් සකස් කරන්න","Choose a new password");
+  $("authHelp").textContent=authCopy("ඔබගේ ගිණුම සඳහා අලුත් මුරපදයක් ඇතුළත් කරන්න.","Enter a new password for your account.");
+  $("authMessage").textContent="";
+  $("recoveryPassword").value="";$("recoveryPasswordConfirm").value="";
+  openDialog("authDialog");
 }
 
 grid.addEventListener("click",event=>{const favorite=event.target.closest("[data-toggle-favorite]");if(favorite){toggleFavorite(favorite.dataset.toggleFavorite);return;}const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
@@ -336,6 +351,53 @@ $("postAdButton").addEventListener("click",()=>{if(!currentUser){setAuthMode(fal
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
 document.querySelectorAll(".dialog-backdrop").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDialog(d.id);}));
 $("authSwitch").addEventListener("click",()=>setAuthMode($("authForm").dataset.mode!=="signup"));
+$("authForgotPassword").addEventListener("click",()=>{
+  $("resetEmail").value=$("authEmail").value.trim();
+  $("authForm").hidden=true;$("authSwitch").hidden=true;$("otpForm").hidden=true;
+  $("resetRequestForm").hidden=false;$("passwordRecoveryForm").hidden=true;
+  $("authTitle").textContent=authCopy("මුරපදය නැවත සකස් කරන්න","Reset your password");
+  $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We'll send a reset link.");
+  $("authMessage").textContent="";
+});
+$("resetRequestForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!supabaseClient){$("authMessage").textContent=authCopy("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.","The account service is unavailable.");return;}
+  const email=$("resetEmail").value.trim();
+  if(!email){$("authMessage").textContent=authCopy("Email ලිපිනය ඇතුළත් කරන්න.","Enter your email address.");return;}
+  const submit=$("resetRequestSubmit");submit.disabled=true;
+  $("authMessage").textContent=authCopy("සබැඳිය යවමින්...","Sending the reset link...");
+  try{
+    const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
+    if(error)throw error;
+    $("authMessage").textContent=authCopy("මෙම Email ලිපිනයට ගිණුමක් තිබේ නම්, මුරපදය නැවත සකස් කිරීමේ සබැඳියක් එවනු ලැබේ. Email එක පරීක්ෂා කරන්න.","If an account exists for this email, a password reset link will be sent. Please check your email.");
+  }catch(error){
+    console.error("Password reset request failed:",error);
+    $("authMessage").textContent=authCopy("සබැඳිය යැවීමට නොහැකි වුණා. පසුව නැවත උත්සාහ කරන්න.","Unable to send the reset link. Please try again later.");
+  }finally{submit.disabled=false;}
+});
+$("resetRequestBack").addEventListener("click",()=>{
+  $("authEmail").value=$("resetEmail").value;
+  setAuthMode(false);
+});
+$("passwordRecoveryForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const password=$("recoveryPassword").value,confirm=$("recoveryPasswordConfirm").value;
+  if(password.length<8){$("authMessage").textContent=authCopy("මුරපදය අවම වශයෙන් අකුරු 8ක් විය යුතුයි.","The password must be at least 8 characters.");return;}
+  if(password!==confirm){$("authMessage").textContent=authCopy("මුරපද දෙක ගැළපෙන්නේ නැහැ.","The passwords do not match.");return;}
+  const submit=$("recoverySubmit");submit.disabled=true;
+  $("authMessage").textContent=authCopy("මුරපදය සුරකිමින්...","Saving your password...");
+  try{
+    const {data,error}=await supabaseClient.auth.updateUser({password});
+    if(error)throw error;
+    $("recoveryPassword").value="";$("recoveryPasswordConfirm").value="";
+    setAuthUI(data.user||currentUser);
+    closeDialog("authDialog");
+    showNotice(authCopy("මුරපදය සාර්ථකව වෙනස් කළා.","Your password has been updated."));
+  }catch(error){
+    console.error("Password update failed:",error);
+    $("authMessage").textContent=authCopy("මුරපදය වෙනස් කිරීමට නොහැකි වුණා. නැවත සබැඳියක් ඉල්ලා උත්සාහ කරන්න.","Unable to update the password. Request a new reset link and try again.");
+  }finally{submit.disabled=false;}
+});
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!supabaseClient){$("authMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ.";return;}
   const email=$("authEmail").value.trim(),password=$("authPassword").value,signup=$("authForm").dataset.mode==="signup";
@@ -485,7 +547,10 @@ $("listingForm").addEventListener("submit",async e=>{
 });
 if(supabaseClient){
   supabaseClient.auth.getSession().then(({data})=>setAuthUI(data.session?.user||null));
-  supabaseClient.auth.onAuthStateChange((_event,session)=>setAuthUI(session?.user||null));
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    setAuthUI(session?.user||null);
+    if(event==="PASSWORD_RECOVERY"&&session?.user)showPasswordRecoveryForm();
+  });
   loadLiveListings();
 }else{
   setAuthUI(null);
