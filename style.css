@@ -57,3 +57,7 @@ body.dialog-open{overflow:hidden}
 .button-danger{background:#fff;border:1px solid #e7baba;color:#a52a2a}
 .dashboard-empty,.dashboard-loading,.dashboard-error{text-align:center;padding:28px 12px;color:#68756c;font-size:12px}.dashboard-empty strong{color:#26382b}.dashboard-empty p{margin:6px 0 0}
 @media(max-width:620px){.dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.my-listing-row{align-items:flex-start;flex-direction:column}.my-listing-actions{width:100%}.my-listing-actions .button{flex:1}}
+
+/* Main-header seller dashboard shortcut */
+.header-my-listings{font-size:11px;padding:10px 12px;white-space:nowrap}
+@media(max-width:620px){.header-my-listings{font-size:9px;padding:8px 7px}#accountButton{font-size:9px;padding:8px 7px}.header-actions{gap:4px}}
