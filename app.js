@@ -107,6 +107,7 @@ async function loadLiveListings(){
 function setLanguage(language){
   currentLanguage=language;document.documentElement.lang=language;updateSubcategorySelect($("listingCategory").value,"listingSubcategory",$("listingSubcategory").value);updateSubcategorySelect($("editListingCategory").value,"editListingSubcategory",$("editListingSubcategory").value);
   if(window.lankaTranslateUi)window.lankaTranslateUi(language);
+  updateAuthCopy();
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=translations[language][el.dataset.i18n];if(v)el.innerHTML=v;});
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const v=translations[language][el.dataset.i18nPlaceholder];if(v)el.placeholder=v;});
   $("languageToggle").textContent=language==="si"?"EN":"සිං";renderListings();
@@ -306,6 +307,23 @@ async function openSellerProfile(userId){
 }
 
 function authCopy(si,en){return currentLanguage==="si"?si:en;}
+function updateAuthCopy(){
+  $("authForgotPassword").textContent=authCopy("මුරපදය අමතකද?","Forgot password?");
+  $("resetEmailText").textContent=authCopy("විද්‍යුත් තැපෑල","Email address");
+  $("resetRequestSubmit").textContent=authCopy("මුරපදය නැවත සකස් කිරීමේ සබැඳිය එවන්න","Send password reset link");
+  $("resetRequestBack").textContent=authCopy("ආපසු යන්න","Back to sign in");
+  $("recoveryPasswordText").textContent=authCopy("අලුත් මුරපදය","New password");
+  $("recoveryConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
+  $("recoverySubmit").textContent=authCopy("අලුත් මුරපදය සුරකින්න","Save new password");
+  if(!$("resetRequestForm").hidden){
+    $("authTitle").textContent=authCopy("මුරපදය නැවත සකස් කරන්න","Reset your password");
+    $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We'll send a reset link.");
+  }
+  if(!$("passwordRecoveryForm").hidden){
+    $("authTitle").textContent=authCopy("අලුත් මුරපදයක් සකස් කරන්න","Choose a new password");
+    $("authHelp").textContent=authCopy("ඔබගේ ගිණුම සඳහා අලුත් මුරපදයක් ඇතුළත් කරන්න.","Enter a new password for your account.");
+  }
+}
 function setAuthMode(signup){
   $("otpForm").hidden=true;$("resetRequestForm").hidden=true;$("passwordRecoveryForm").hidden=true;
   $("authForm").hidden=false;$("authSwitch").hidden=false;
@@ -317,6 +335,7 @@ function setAuthMode(signup){
   $("authPassword").autocomplete=signup?"new-password":"current-password";
   $("authSwitch").textContent=signup?authCopy("දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න","Already have an account? Sign in"):authCopy("ගිණුමක් නැද්ද? ලියාපදිංචි වන්න","Don't have an account? Sign up");
   $("authForgotPassword").hidden=signup;
+  updateAuthCopy();
   $("authMessage").textContent="";
 }
 function showPasswordRecoveryForm(){
@@ -329,6 +348,7 @@ function showPasswordRecoveryForm(){
   $("recoveryConfirmText").textContent=authCopy("අලුත් මුරපදය නැවත ඇතුළත් කරන්න","Confirm new password");
   $("authMessage").textContent="";
   $("recoveryPassword").value="";$("recoveryPasswordConfirm").value="";
+  updateAuthCopy();
   openDialog("authDialog");
 }
 
@@ -361,6 +381,7 @@ $("authForgotPassword").addEventListener("click",()=>{
   $("authHelp").textContent=authCopy("ඔබගේ ගිණුමට සම්බන්ධ Email ලිපිනය ඇතුළත් කරන්න. සබැඳියක් එවන්නම්.","Enter the email address linked to your account. We\'ll send a reset link.");
   $("resetEmailText").textContent=authCopy("විද්‍යුත් තැපෑල","Email address");
   $("authMessage").textContent="";
+  updateAuthCopy();
 });
 $("resetRequestForm").addEventListener("submit",async event=>{
   event.preventDefault();
