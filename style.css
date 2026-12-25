@@ -80,3 +80,9 @@ body.dialog-open{overflow:hidden}
 .seller-profile-empty{padding:22px;text-align:center;color:#68756c;font-size:12px;background:#f8fbf8;border-radius:10px}
 .seller-profile-button{margin:0 0 14px}
 @media(max-width:620px){.seller-profile-listing{align-items:flex-start;flex-direction:column}.seller-profile-listing span{white-space:normal}}
+
+/* Phase 8: listing reports */
+.details-action-row{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0 14px}
+.button-report{border:1px solid #e0b9b9;background:#fff;color:#9b3030}
+.button-report:hover{background:#fff6f6}
+@media(max-width:620px){.details-action-row{display:grid;grid-template-columns:1fr}.details-action-row .button{width:100%}}
