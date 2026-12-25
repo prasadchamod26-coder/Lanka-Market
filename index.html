@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -26,7 +28,7 @@
       </nav>
       <div class="header-actions">
         <button class="language-btn" id="languageToggle" type="button" aria-label="Switch language">EN</button>
-        <button class="button button-primary header-post" id="postAdButton" type="button" data-i18n="postAd">+ දැන්වීමක් පළ කරන්න</button>
+        <button class="button button-outline" id="accountButton" type="button">පිවිසෙන්න</button><button class="button button-primary header-post" id="postAdButton" type="button" data-i18n="postAd">+ දැන්වීමක් පළ කරන්න</button>
       </div>
     </div>
   </header>
@@ -108,6 +110,44 @@
     <div class="container footer-inner"><a class="brand footer-brand" href="#"><span class="brand-mark">L</span><span>Lanka<span class="brand-light">Market</span><small data-i18n="footerTag">ශ්‍රී ලංකාවේ වෙළඳපොළ</small></span></a><p>© <span id="currentYear"></span> Lanka Market. <span data-i18n="footerRights">සියලු හිමිකම් ඇවිරිණි.</span></p><span class="footer-note" data-i18n="footerNote">ආරක්ෂිතව ගනුදෙනු කරන්න.</span></div>
   </footer>
 
+
+  <section class="dialog-backdrop" id="authDialog" hidden aria-label="පරිශීලක ගිණුම">
+    <div class="dialog-card">
+      <button class="dialog-close" type="button" data-close="authDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2 id="authTitle">ගිණුමට පිවිසෙන්න</h2>
+      <p class="dialog-help" id="authHelp">ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.</p>
+      <form id="authForm" class="dialog-form">
+        <label id="authNameWrap" hidden>නම<input id="authName" type="text" maxlength="80" autocomplete="name"></label>
+        <label>විද්‍යුත් තැපෑල<input id="authEmail" type="email" required autocomplete="email"></label>
+        <label>මුරපදය<input id="authPassword" type="password" minlength="8" required autocomplete="current-password"></label>
+        <button class="button button-primary" id="authSubmit" type="submit">පිවිසෙන්න</button>
+      </form>
+      <button class="dialog-switch" id="authSwitch" type="button">ගිණුමක් නැද්ද? ලියාපදිංචි වන්න</button>
+      <div id="accountActions" hidden><p id="signedInEmail"></p><button class="button button-outline" id="signOutButton" type="button">පිටවන්න</button></div>
+      <p class="dialog-message" id="authMessage" role="status"></p>
+    </div>
+  </section>
+
+  <section class="dialog-backdrop" id="listingDialog" hidden aria-label="දැන්වීමක් පළ කරන්න">
+    <div class="dialog-card dialog-wide">
+      <button class="dialog-close" type="button" data-close="listingDialog" aria-label="Close">×</button>
+      <span class="eyebrow">Lanka Market</span><h2>නව දැන්වීමක් පළ කරන්න</h2>
+      <p class="dialog-help">දැන්වීම මුලින් පරීක්ෂාව සඳහා යොමු වේ. අනුමත වූ පසු වෙබ් අඩවියේ පෙන්වයි.</p>
+      <form id="listingForm" class="dialog-form">
+        <label>දැන්වීම් මාතෘකාව<input id="listingTitle" required minlength="5" maxlength="120"></label>
+        <label>විස්තර<textarea id="listingDescription" required minlength="10" maxlength="5000" rows="4"></textarea></label>
+        <div class="dialog-grid">
+          <label>මිල (රු.)<input id="listingPrice" type="number" min="0" step="0.01" required></label>
+          <label>කාණ්ඩය<select id="listingCategory" required><option value="property">ඉඩම් හා දේපළ</option><option value="vehicles">වාහන</option><option value="electronics">ඉලෙක්ට්‍රොනික</option><option value="home">ගෘහ භාණ්ඩ</option><option value="fashion">ඇඳුම් හා විලාසිතා</option><option value="agriculture">කෘෂිකර්ම</option><option value="other">වෙනත්</option></select></label>
+          <label>දිස්ත්‍රික්කය<select id="listingDistrict" required><option>Hambantota</option><option>Colombo</option><option>Gampaha</option><option>Galle</option><option>Matara</option><option>Kandy</option><option>Jaffna</option><option>Kurunegala</option><option>Badulla</option><option>Ratnapura</option><option>Anuradhapura</option><option>Polonnaruwa</option><option>Ampara</option><option>Batticaloa</option><option>Trincomalee</option><option>Vavuniya</option><option>Mannar</option><option>Mullaitivu</option><option>Kilinochchi</option><option>Puttalam</option><option>Monaragala</option><option>Kegalle</option><option>Nuwara Eliya</option></select></label>
+          <label>නගරය / ප්‍රදේශය<input id="listingCity" required minlength="2" maxlength="100"></label>
+        </div>
+        <label>දුරකථන අංකය<input id="listingPhone" type="tel" required maxlength="20" placeholder="07XXXXXXXX"></label>
+        <button class="button button-primary" type="submit" id="listingSubmit">දැන්වීම යොමු කරන්න</button>
+      </form>
+      <p class="dialog-message" id="listingMessage" role="status"></p>
+    </div>
+  </section>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
 </body>
 </html>
