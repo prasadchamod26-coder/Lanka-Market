@@ -4,16 +4,16 @@ A mobile-friendly Sinhala and English marketplace frontend for Sri Lanka.
 
 ## Current status
 
-**Phase 1 — Frontend foundation: implemented.**
+**Phases 1–5 — Core marketplace features: implemented and undergoing live user testing.**
 
-**Phase 2 — Supabase foundation: in progress.**
+The marketplace is still a developing prototype; production readiness, broader security review, and full cross-device testing remain outstanding.
 
 The public website is a working frontend prototype. It is not yet a complete production marketplace. Sample cards are demonstrations, not real offers for sale.
 
 ## Implemented
 
 - Responsive Sinhala-first homepage with Sinhala / English interface switching.
-- Marketplace categories, keyword search, district filtering across all 25 Sri Lankan districts, and price sorting.
+- Marketplace categories, keyword search, district filtering across all 25 Sri Lankan districts, price sorting, minimum/maximum price filters, and real/sample listing filters.
 - Eight clearly labelled sample listings.
 - Supabase project connection using a browser-safe publishable key.
 - Email/password sign-up and sign-in interface.
@@ -36,12 +36,12 @@ New sign-ups use a eight-digit email OTP in the website. In Supabase Dashboard, 
 
 ## Not implemented yet
 
-- Listing photo uploads and image storage.
+- Listing photo uploads and image storage (implemented and user-tested).
 - Seller profile pages and listing edit/delete screens.
 - Moderator role and moderation audit log.
 - User reporting and scam-report handling.
 - Password reset and complete account recovery UX.
-- Live end-to-end browser testing on desktop and mobile.
+- Broader live end-to-end browser testing on desktop and mobile.
 - Production security review and release readiness checks.
 
 ## Run locally
@@ -82,7 +82,8 @@ No build tools are required.
 2. **Phase 2 — Accounts and Supabase foundation:** authentication interface, database connection, RLS and pending listing submission. In progress; end-to-end account testing remains.
 3. **Phase 3 — Listing management:** seller edit/delete flows and listing photo uploads.
 4. **Phase 4 — Trust and moderation:** admin review interface and database role checks implemented; assigning the first admin and end-to-end moderation tests remain.
-5. **Phase 5 — Release:** full testing, security review and hosting/release checks.
+5. **Phase 5 — Advanced search and filters:** minimum/maximum price and real/sample listing filters. Implemented; user verification pending.
+6. **Release readiness:** full testing, security review and hosting/release checks.
 
 ## License
 
