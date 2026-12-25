@@ -54,7 +54,7 @@ async function loadPending(){
     <div class="listing-price">Rs. ${new Intl.NumberFormat("en-LK").format(Number(item.price))}</div>
     <div class="listing-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.district)} · ${escapeHtml(item.city)}</span><span>${escapeHtml(formatDate(item.created_at))}</span></div>
     <p class="listing-description">${escapeHtml(item.description)}</p>
-    <p class="listing-contact">දුරකථන: ${escapeHtml(item.contact_phone)}</p>
+    <p class="listing-contact"><span>දුරකථන:</span> ${escapeHtml(item.contact_phone)}</p>
     <div class="listing-actions">
       <button class="button" type="button" data-status="active">අනුමත කරන්න</button>
       <button class="button reject" type="button" data-status="rejected">ප්‍රතික්ෂේප කරන්න</button>
@@ -76,7 +76,7 @@ async function loadReports(){
   const l=r.listings||{};
   return `<article class="listing report-card" data-report-id="${escapeHtml(r.id)}" data-listing-id="${escapeHtml(r.listing_id)}">
    <div class="report-topline"><strong>${escapeHtml(l.title||"දැන්වීම")}</strong><span class="report-status">${escapeHtml(reportStatuses[r.status]||r.status)}</span></div>
-   <div class="listing-meta"><span>හේතුව: ${escapeHtml(reportReasons[r.reason]||r.reason)}</span><span>මිල: Rs. ${new Intl.NumberFormat("en-LK").format(Number(l.price||0))}</span><span>${escapeHtml(l.district||"")} · ${escapeHtml(l.city||"")}</span><span>${escapeHtml(formatDate(r.created_at))}</span></div>
+   <div class="listing-meta"><span><span>හේතුව:</span> ${escapeHtml(reportReasons[r.reason]||r.reason)}</span><span><span>මිල:</span> Rs. ${new Intl.NumberFormat("en-LK").format(Number(l.price||0))}</span><span>${escapeHtml(l.district||"")} · ${escapeHtml(l.city||"")}</span><span>${escapeHtml(formatDate(r.created_at))}</span></div>
    <p class="listing-description">${escapeHtml(r.details||"අමතර විස්තර නැහැ.")}</p>
    <label class="report-note-label">Admin සටහන<textarea data-report-note rows="2" maxlength="1000">${escapeHtml(r.admin_note||"")}</textarea></label>
    <div class="listing-actions report-actions">
