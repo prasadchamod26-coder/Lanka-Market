@@ -1,143 +1,133 @@
-const listings = [
-  {id:1,title:"Toyota Aqua 2015 — හොඳ තත්ත්වයේ",price:6850000,category:"vehicles",district:"Colombo",place:"Nugegoda",icon:"🚗",time:"අද"},
-  {id:2,title:"පර්චස් 10ක ඉඩම — ප්‍රධාන මාර්ගයට ආසන්නව",price:1850000,category:"property",district:"Hambantota",place:"Beliatta",icon:"🌳",time:"ඊයේ"},
-  {id:3,title:"Samsung Galaxy A55 5G — 256GB",price:89500,category:"electronics",district:"Gampaha",place:"Kadawatha",icon:"📱",time:"දින 2කට පෙර"},
-  {id:4,title:"නවීන Sofa set එකක් — හොඳ තත්ත්වයේ",price:125000,category:"home",district:"Galle",place:"Galle",icon:"🛋️",time:"දින 2කට පෙර"},
-  {id:5,title:"අලුත්ම කාන්තා Handbag එක",price:4500,category:"fashion",district:"Kandy",place:"Kandy",icon:"👜",time:"දින 3කට පෙර"},
-  {id:6,title:"අත් ට්‍රැක්ටරය — කෘෂිකාර්මික වැඩ සඳහා",price:235000,category:"agriculture",district:"Matara",place:"Akuressa",icon:"🚜",time:"දින 3කට පෙර"},
-  {id:7,title:"HP Laptop — Core i5, 8GB RAM",price:145000,category:"electronics",district:"Colombo",place:"Maharagama",icon:"💻",time:"දින 4කට පෙර"},
-  {id:8,title:"කුඩා නිවසක් සමඟ පර්චස් 12ක ඉඩම",price:9750000,category:"property",district:"Hambantota",place:"Walasmulla",icon:"🏡",time:"දින 5කට පෙර"}
+const sampleListings = [
+  {id:"sample-1",title:"Toyota Aqua 2015 — හොඳ තත්ත්වයේ",price:6850000,category:"vehicles",district:"Colombo",place:"Nugegoda",icon:"🚗",time:"අද",sample:true},
+  {id:"sample-2",title:"පර්චස් 10ක ඉඩම — ප්‍රධාන මාර්ගයට ආසන්නව",price:1850000,category:"property",district:"Hambantota",place:"Beliatta",icon:"🌳",time:"ඊයේ",sample:true},
+  {id:"sample-3",title:"Samsung Galaxy A55 5G — 256GB",price:89500,category:"electronics",district:"Gampaha",place:"Kadawatha",icon:"📱",time:"දින 2කට පෙර",sample:true},
+  {id:"sample-4",title:"නවීන Sofa set එකක් — හොඳ තත්ත්වයේ",price:125000,category:"home",district:"Galle",place:"Galle",icon:"🛋️",time:"දින 2කට පෙර",sample:true},
+  {id:"sample-5",title:"අලුත්ම කාන්තා Handbag එක",price:4500,category:"fashion",district:"Kandy",place:"Kandy",icon:"👜",time:"දින 3කට පෙර",sample:true},
+  {id:"sample-6",title:"අත් ට්‍රැක්ටරය — කෘෂිකාර්මික වැඩ සඳහා",price:235000,category:"agriculture",district:"Matara",place:"Akuressa",icon:"🚜",time:"දින 3කට පෙර",sample:true},
+  {id:"sample-7",title:"HP Laptop — Core i5, 8GB RAM",price:145000,category:"electronics",district:"Colombo",place:"Maharagama",icon:"💻",time:"දින 4කට පෙර",sample:true},
+  {id:"sample-8",title:"කුඩා නිවසක් සමඟ පර්චස් 12ක ඉඩම",price:9750000,category:"property",district:"Hambantota",place:"Walasmulla",icon:"🏡",time:"දින 5කට පෙර",sample:true}
 ];
 
 const translations = {
-  si:{
-    navCategories:"කාණ්ඩ",navExplore:"දැන්වීම් බලන්න",navHow:"භාවිතා කරන හැටි",postAd:"+ දැන්වීමක් පළ කරන්න",
-    heroEyebrow:"ශ්‍රී ලංකාව පුරා මිලදී ගන්න • විකුණන්න",heroTitle:'ඔබට අවශ්‍ය දේ<br><span>එකම තැනකින්.</span>',heroText:"වාහන, ඉඩම්, ඉලෙක්ට්‍රොනික උපකරණ සහ තවත් බොහෝ දේ — සරලව සොයාගන්න.",
-    searchLabel:"සොයන්න",searchPlaceholder:"ඔබ සොයන්නේ කුමක්ද?",districtLabel:"දිස්ත්‍රික්කය",allSriLanka:"මුළු ශ්‍රී ලංකාවම",searchButton:"සොයන්න",freeNote:"දැන්වීම් පළ කිරීම නොමිලේ",
-    browseEyebrow:"සොයාගන්න",categoryTitle:"ප්‍රධාන කාණ්ඩ",allListings:"සියලුම දැන්වීම් →",catAll:"සියල්ල",catProperty:"ඉඩම් හා දේපළ",catVehicles:"වාහන",catElectronics:"ඉලෙක්ට්‍රොනික",catHome:"ගෘහ භාණ්ඩ",catFashion:"ඇඳුම් හා විලාසිතා",catAgriculture:"කෘෂිකර්ම",catOther:"වෙනත්",
-    freshEyebrow:"වෙළඳපොළ",latestTitle:"අලුත්ම දැන්වීම්",sortLabel:"පිළිවෙළ",sortNewest:"අලුත්ම පළකිරීම්",sortLow:"අඩුම මිල",sortHigh:"වැඩිම මිල",emptyTitle:"දැන්වීම් හමු වුණේ නැහැ",emptyText:"වෙනත් වචනයක් හෝ කාණ්ඩයක් භාවිතා කර සොයන්න.",resetButton:"සියල්ල පෙන්වන්න",demoDisclaimer:"මෙහි දැක්වෙන්නේ වෙබ් අඩවියේ ආකෘතිය පෙන්වීමට එක් කළ උදාහරණ දැන්වීම් පමණි.",
-    simpleEyebrow:"සරලයි • පහසුයි",howTitle:"Lanka Market භාවිතා කරන්නේ මෙහෙමයි",stepOneTitle:"සොයන්න",stepOneText:"ඔබට අවශ්‍ය භාණ්ඩය හෝ සේවාව සොයාගන්න.",stepTwoTitle:"තොරතුරු බලන්න",stepTwoText:"දැන්වීමේ විස්තර සහ ස්ථානය පරීක්ෂා කරන්න.",stepThreeTitle:"විකුණුම්කරු අමතන්න",stepThreeText:"විකුණුම්කරු සමඟ සෘජුව සම්බන්ධ වන්න.",footerTag:"ශ්‍රී ලංකාවේ වෙළඳපොළ",footerRights:"සියලු හිමිකම් ඇවිරිණි.",footerNote:"ආරක්ෂිතව ගනුදෙනු කරන්න."
-  },
-  en:{
-    navCategories:"Categories",navExplore:"Browse listings",navHow:"How it works",postAd:"+ Post an ad",
-    heroEyebrow:"Buy • Sell across Sri Lanka",heroTitle:'Find what you need<br><span>all in one place.</span>',heroText:"Discover vehicles, property, electronics and much more — simply.",
-    searchLabel:"Search",searchPlaceholder:"What are you looking for?",districtLabel:"District",allSriLanka:"All Sri Lanka",searchButton:"Search",freeNote:"Posting an ad is free",
-    browseEyebrow:"Explore",categoryTitle:"Popular categories",allListings:"All listings →",catAll:"All",catProperty:"Property",catVehicles:"Vehicles",catElectronics:"Electronics",catHome:"Home & furniture",catFashion:"Fashion",catAgriculture:"Agriculture",catOther:"Other",
-    freshEyebrow:"Marketplace",latestTitle:"Latest listings",sortLabel:"Sort",sortNewest:"Newest first",sortLow:"Lowest price",sortHigh:"Highest price",emptyTitle:"No listings found",emptyText:"Try another keyword or category.",resetButton:"Show all listings",demoDisclaimer:"These are sample listings added to demonstrate the website layout.",
-    simpleEyebrow:"Simple • Easy",howTitle:"How to use Lanka Market",stepOneTitle:"Search",stepOneText:"Find the item or service you need.",stepTwoTitle:"Check details",stepTwoText:"Review the listing details and location.",stepThreeTitle:"Contact the seller",stepThreeText:"Get in touch with the seller directly.",footerTag:"Sri Lanka's marketplace",footerRights:"All rights reserved.",footerNote:"Trade safely."
-  }
+  si:{navCategories:"කාණ්ඩ",navExplore:"දැන්වීම් බලන්න",navHow:"භාවිතා කරන හැටි",postAd:"+ දැන්වීමක් පළ කරන්න",heroEyebrow:"ශ්‍රී ලංකාව පුරා මිලදී ගන්න • විකුණන්න",heroTitle:'ඔබට අවශ්‍ය දේ<br><span>එකම තැනකින්.</span>',heroText:"වාහන, ඉඩම්, ඉලෙක්ට්‍රොනික උපකරණ සහ තවත් බොහෝ දේ — සරලව සොයාගන්න.",searchLabel:"සොයන්න",searchPlaceholder:"ඔබ සොයන්නේ කුමක්ද?",districtLabel:"දිස්ත්‍රික්කය",allSriLanka:"මුළු ශ්‍රී ලංකාවම",searchButton:"සොයන්න",freeNote:"දැන්වීම් පළ කිරීම නොමිලේ",browseEyebrow:"සොයාගන්න",categoryTitle:"ප්‍රධාන කාණ්ඩ",allListings:"සියලුම දැන්වීම් →",catAll:"සියල්ල",catProperty:"ඉඩම් හා දේපළ",catVehicles:"වාහන",catElectronics:"ඉලෙක්ට්‍රොනික",catHome:"ගෘහ භාණ්ඩ",catFashion:"ඇඳුම් හා විලාසිතා",catAgriculture:"කෘෂිකර්ම",catOther:"වෙනත්",freshEyebrow:"වෙළඳපොළ",latestTitle:"අලුත්ම දැන්වීම්",sortLabel:"පිළිවෙළ",sortNewest:"අලුත්ම පළකිරීම්",sortLow:"අඩුම මිල",sortHigh:"වැඩිම මිල",emptyTitle:"දැන්වීම් හමු වුණේ නැහැ",emptyText:"වෙනත් වචනයක් හෝ කාණ්ඩයක් භාවිතා කර සොයන්න.",resetButton:"සියල්ල පෙන්වන්න",demoDisclaimer:"මෙහි දැක්වෙන්නේ වෙබ් අඩවියේ ආකෘතිය පෙන්වීමට එක් කළ උදාහරණ දැන්වීම් පමණි.",simpleEyebrow:"සරලයි • පහසුයි",howTitle:"Lanka Market භාවිතා කරන්නේ මෙහෙමයි",stepOneTitle:"සොයන්න",stepOneText:"ඔබට අවශ්‍ය භාණ්ඩය හෝ සේවාව සොයාගන්න.",stepTwoTitle:"තොරතුරු බලන්න",stepTwoText:"දැන්වීමේ විස්තර සහ ස්ථානය පරීක්ෂා කරන්න.",stepThreeTitle:"විකුණුම්කරු අමතන්න",stepThreeText:"විකුණුම්කරු සමඟ සෘජුව සම්බන්ධ වන්න.",footerTag:"ශ්‍රී ලංකාවේ වෙළඳපොළ",footerRights:"සියලු හිමිකම් ඇවිරිණි.",footerNote:"ආරක්ෂිතව ගනුදෙනු කරන්න."},
+  en:{navCategories:"Categories",navExplore:"Browse listings",navHow:"How it works",postAd:"+ Post an ad",heroEyebrow:"Buy • Sell across Sri Lanka",heroTitle:'Find what you need<br><span>all in one place.</span>',heroText:"Discover vehicles, property, electronics and much more — simply.",searchLabel:"Search",searchPlaceholder:"What are you looking for?",districtLabel:"District",allSriLanka:"All Sri Lanka",searchButton:"Search",freeNote:"Posting an ad is free",browseEyebrow:"Explore",categoryTitle:"Popular categories",allListings:"All listings →",catAll:"All",catProperty:"Property",catVehicles:"Vehicles",catElectronics:"Electronics",catHome:"Home & furniture",catFashion:"Fashion",catAgriculture:"Agriculture",catOther:"Other",freshEyebrow:"Marketplace",latestTitle:"Latest listings",sortLabel:"Sort",sortNewest:"Newest first",sortLow:"Lowest price",sortHigh:"Highest price",emptyTitle:"No listings found",emptyText:"Try another keyword or category.",resetButton:"Show all listings",demoDisclaimer:"These are sample listings added to demonstrate the website layout.",simpleEyebrow:"Simple • Easy",howTitle:"How to use Lanka Market",stepOneTitle:"Search",stepOneText:"Find the item or service you need.",stepTwoTitle:"Check details",stepTwoText:"Review the listing details and location.",stepThreeTitle:"Contact the seller",stepThreeText:"Get in touch with the seller directly.",footerTag:"Sri Lanka's marketplace",footerRights:"All rights reserved.",footerNote:"Trade safely."}
 };
 
-let activeCategory = "all";
-let currentLanguage = "si";
-let noticeTimer;
+let activeCategory="all", currentLanguage="si", noticeTimer, currentUser=null, liveListings=[];
+const config=window.LANKA_MARKET_SUPABASE;
+const supabaseClient=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
+const $=id=>document.getElementById(id);
+const grid=$("listingGrid"),emptyState=$("emptyState"),resultCount=$("resultCount"),searchInput=$("searchInput"),districtSelect=$("districtSelect"),sortSelect=$("sortSelect");
 
-const grid = document.getElementById("listingGrid");
-const emptyState = document.getElementById("emptyState");
-const resultCount = document.getElementById("resultCount");
-const searchInput = document.getElementById("searchInput");
-const districtSelect = document.getElementById("districtSelect");
-const sortSelect = document.getElementById("sortSelect");
-
-function formatPrice(value){
-  return "Rs. " + new Intl.NumberFormat("en-LK").format(value);
-}
+function formatPrice(value){return "Rs. "+new Intl.NumberFormat("en-LK").format(value);}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function showNotice(message){const n=$("notice");n.textContent=message;n.classList.add("show");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove("show"),3500);}
+function openDialog(id){$(id).hidden=false;document.body.classList.add("dialog-open");}
+function closeDialog(id){$(id).hidden=true;if($("authDialog").hidden&&$("listingDialog").hidden)document.body.classList.remove("dialog-open");}
+function relativeTime(date){const days=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/86400000));return days===0?"අද":days===1?"ඊයේ":`දින ${days}කට පෙර`;}
 
 function renderListings(){
-  const term = searchInput.value.trim().toLocaleLowerCase();
-  const district = districtSelect.value;
-  let filtered = listings.filter(item => {
-    const matchesCategory = activeCategory === "all" || item.category === activeCategory;
-    const matchesDistrict = district === "all" || item.district === district;
-    const matchesTerm = !term || [item.title,item.place,item.district,item.category].join(" ").toLocaleLowerCase().includes(term);
-    return matchesCategory && matchesDistrict && matchesTerm;
+  const term=searchInput.value.trim().toLocaleLowerCase(), district=districtSelect.value;
+  let items=[...liveListings,...sampleListings].filter(item=>{
+    const category=activeCategory==="all"||item.category===activeCategory;
+    const location=district==="all"||item.district===district;
+    const match=!term||[item.title,item.place,item.district,item.category,item.description||""].join(" ").toLocaleLowerCase().includes(term);
+    return category&&location&&match;
   });
-
-  if(sortSelect.value === "price-low") filtered.sort((a,b)=>a.price-b.price);
-  if(sortSelect.value === "price-high") filtered.sort((a,b)=>b.price-a.price);
-  if(sortSelect.value === "newest") filtered.sort((a,b)=>a.id-b.id);
-
-  grid.innerHTML = filtered.map(item => `
-    <article class="listing-card">
-      <div class="listing-art" data-category="${item.category}" aria-label="Sample listing illustration">
-        <span class="sample-tag">${currentLanguage === "si" ? "උදාහරණය" : "SAMPLE"}</span>
-        <span aria-hidden="true">${item.icon}</span>
-      </div>
-      <div class="listing-body">
-        <h3 class="listing-title">${escapeHtml(item.title)}</h3>
-        <div class="listing-price">${formatPrice(item.price)}</div>
-        <div class="listing-meta"><span>⌖ ${escapeHtml(item.place)}</span><span>${escapeHtml(item.time)}</span></div>
-      </div>
-    </article>`).join("");
-
-  resultCount.textContent = currentLanguage === "si" ? `උදාහරණ දැන්වීම් ${filtered.length}ක්` : `${filtered.length} sample listings`;
-  emptyState.hidden = filtered.length !== 0;
-  grid.hidden = filtered.length === 0;
+  if(sortSelect.value==="price-low")items.sort((a,b)=>a.price-b.price);
+  if(sortSelect.value==="price-high")items.sort((a,b)=>b.price-a.price);
+  if(sortSelect.value==="newest")items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  grid.innerHTML=items.map(item=>`<article class="listing-card">
+    <div class="listing-art" data-category="${escapeHtml(item.category)}" aria-label="Listing illustration"><span class="sample-tag">${item.sample?"උදාහරණය":"සැබෑ දැන්වීම"}</span><span aria-hidden="true">${item.icon||"📦"}</span></div>
+    <div class="listing-body"><h3 class="listing-title">${escapeHtml(item.title)}</h3><div class="listing-price">${formatPrice(item.price)}</div>
+    <div class="listing-meta"><span>⌖ ${escapeHtml(item.place)}</span><span>${escapeHtml(item.time)}</span></div>
+    ${item.sample?"":`<a class="seller-contact" href="tel:${encodeURIComponent(item.contact_phone)}">විකුණුම්කරු අමතන්න · ${escapeHtml(item.contact_phone)}</a>`}
+    </div></article>`).join("");
+  resultCount.textContent=currentLanguage==="si"?`සැබෑ දැන්වීම් ${liveListings.length}ක් • උදාහරණ ${items.filter(x=>x.sample).length}ක්`:`${liveListings.length} live listings • ${items.filter(x=>x.sample).length} samples shown`;
+  emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
 }
-
-function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+async function loadLiveListings(){
+  if(!supabaseClient){showNotice("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.");return;}
+  const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,district,city,contact_phone,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+  if(error){console.error("Listing load error:",error);return;}
+  liveListings=(data||[]).map(x=>({...x,price:Number(x.price),place:x.city,time:relativeTime(x.created_at),sample:false}));
+  renderListings();
 }
-
-function showNotice(message){
-  const notice = document.getElementById("notice");
-  notice.textContent = message;
-  notice.classList.add("show");
-  window.clearTimeout(noticeTimer);
-  noticeTimer = window.setTimeout(()=>notice.classList.remove("show"),3200);
-}
-
 function setLanguage(language){
-  currentLanguage = language;
-  document.documentElement.lang = language;
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-    if(translations[language][key]) element.innerHTML = translations[language][key];
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-    const key = element.dataset.i18nPlaceholder;
-    if(translations[language][key]) element.placeholder = translations[language][key];
-  });
-  document.getElementById("languageToggle").textContent = language === "si" ? "EN" : "සිං";
-  renderListings();
+  currentLanguage=language;document.documentElement.lang=language;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=translations[language][el.dataset.i18n];if(v)el.innerHTML=v;});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const v=translations[language][el.dataset.i18nPlaceholder];if(v)el.placeholder=v;});
+  $("languageToggle").textContent=language==="si"?"EN":"සිං";renderListings();
+}
+function setAuthUI(user){
+  currentUser=user;
+  $("accountButton").textContent=user?(user.email.split("@")[0]):"පිවිසෙන්න";
+  $("postAdButton").textContent=currentLanguage==="si"?"+ දැන්වීමක් පළ කරන්න":"+ Post an ad";
+  $("authTitle").textContent=user?"ඔබගේ ගිණුම":"ගිණුමට පිවිසෙන්න";
+  $("authHelp").textContent=user?"ඔබ Lanka Market වෙත පිවිසී ඇත.":"ඔබගේ ගිණුමට පිවිසෙන්න හෝ අලුත් ගිණුමක් සාදන්න.";
+  $("authForm").hidden=!!user;$("authSwitch").hidden=!!user;$("accountActions").hidden=!user;
+  $("signedInEmail").textContent=user?.email||"";
+}
+function setAuthMode(signup){
+  $("authForm").dataset.mode=signup?"signup":"login";
+  $("authTitle").textContent=signup?"අලුත් ගිණුමක් සාදන්න":"ගිණුමට පිවිසෙන්න";
+  $("authSubmit").textContent=signup?"ලියාපදිංචි වන්න":"පිවිසෙන්න";
+  $("authNameWrap").hidden=!signup;
+  $("authPassword").autocomplete=signup?"new-password":"current-password";
+  $("authSwitch").textContent=signup?"දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න":"ගිණුමක් නැද්ද? ලියාපදිංචි වන්න";
+  $("authMessage").textContent="";
 }
 
-document.getElementById("categoryGrid").addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if(!button) return;
-  activeCategory = button.dataset.category;
-  document.querySelectorAll(".category-card").forEach(card => card.classList.toggle("active",card === button));
-  renderListings();
-  document.getElementById("listings").scrollIntoView({behavior:"smooth",block:"start"});
+$("categoryGrid").addEventListener("click",event=>{
+  const button=event.target.closest("[data-category]");if(!button)return;
+  activeCategory=button.dataset.category;
+  document.querySelectorAll(".category-card").forEach(card=>card.classList.toggle("active",card===button));
+  renderListings();$("listings").scrollIntoView({behavior:"smooth",block:"start"});
 });
-
-document.getElementById("searchForm").addEventListener("submit", event => {
-  event.preventDefault();
-  renderListings();
-  document.getElementById("listings").scrollIntoView({behavior:"smooth",block:"start"});
+$("searchForm").addEventListener("submit",event=>{event.preventDefault();renderListings();$("listings").scrollIntoView({behavior:"smooth",block:"start"});});
+searchInput.addEventListener("input",renderListings);districtSelect.addEventListener("change",renderListings);sortSelect.addEventListener("change",renderListings);
+$("resetFilters").addEventListener("click",()=>{activeCategory="all";searchInput.value="";districtSelect.value="all";document.querySelectorAll(".category-card").forEach(c=>c.classList.toggle("active",c.dataset.category==="all"));renderListings();});
+$("languageToggle").addEventListener("click",()=>setLanguage(currentLanguage==="si"?"en":"si"));
+$("accountButton").addEventListener("click",()=>{if(currentUser){setAuthUI(currentUser);$("authMessage").textContent="";}else setAuthMode(false);openDialog("authDialog");});
+$("postAdButton").addEventListener("click",()=>{if(!currentUser){setAuthMode(false);$("authMessage").textContent="දැන්වීමක් පළ කිරීමට මුලින් ගිණුමට පිවිසෙන්න.";openDialog("authDialog");return;}$("listingMessage").textContent="";openDialog("listingDialog");});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeDialog(b.dataset.close)));
+document.querySelectorAll(".dialog-backdrop").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDialog(d.id);}));
+$("authSwitch").addEventListener("click",()=>setAuthMode($("authForm").dataset.mode!=="signup"));
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!supabaseClient){$("authMessage").textContent="දත්ත සම්බන්ධතාවය සූදානම් නැහැ.";return;}
+  const email=$("authEmail").value.trim(),password=$("authPassword").value,signup=$("authForm").dataset.mode==="signup";
+  $("authSubmit").disabled=true;$("authMessage").textContent="කරුණාකර රැඳී සිටින්න...";
+  try{
+    if(signup){
+      const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()}}});
+      if(error)throw error;
+      if(data.session){setAuthUI(data.user);$("authMessage").textContent="ගිණුම සාර්ථකව සාදා ඇත.";}
+      else $("authMessage").textContent="ලියාපදිංචිය සාර්ථකයි. ඔබගේ email ලිපිනය තහවුරු කරලා නැවත පිවිසෙන්න.";
+    }else{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
+      setAuthUI(data.user);$("authMessage").textContent="සාර්ථකව පිවිසුණා.";
+    }
+  }catch(err){$("authMessage").textContent=err.message||"දෝෂයක් ඇතිවුණා.";}
+  finally{$("authSubmit").disabled=false;}
 });
-
-searchInput.addEventListener("input",renderListings);
-districtSelect.addEventListener("change",renderListings);
-sortSelect.addEventListener("change",renderListings);
-
-document.getElementById("resetFilters").addEventListener("click",()=>{
-  activeCategory = "all";
-  searchInput.value = "";
-  districtSelect.value = "all";
-  document.querySelectorAll(".category-card").forEach(card=>card.classList.toggle("active",card.dataset.category==="all"));
-  renderListings();
+$("signOutButton").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error){$("authMessage").textContent=error.message;return;}setAuthUI(null);closeDialog("authDialog");showNotice("ඔබ ගිණුමෙන් පිටවුණා.");});
+$("listingForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){closeDialog("listingDialog");openDialog("authDialog");return;}
+  const payload={user_id:currentUser.id,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Number($("listingPrice").value),category:$("listingCategory").value,district:$("listingDistrict").value,city:$("listingCity").value.trim(),contact_phone:$("listingPhone").value.trim(),status:"pending"};
+  $("listingSubmit").disabled=true;$("listingMessage").textContent="දැන්වීම යොමු කරමින්...";
+  const {error}=await supabaseClient.from("listings").insert(payload);
+  $("listingSubmit").disabled=false;
+  if(error){$("listingMessage").textContent=error.message;return;}
+  $("listingForm").reset();$("listingMessage").textContent="දැන්වීම පරීක්ෂාව සඳහා යොමු කළා. අනුමත වූ පසු ප්‍රසිද්ධ වෙයි.";
 });
-
-document.getElementById("languageToggle").addEventListener("click",()=>{
-  setLanguage(currentLanguage === "si" ? "en" : "si");
-});
-
-document.getElementById("postAdButton").addEventListener("click",()=>{
-  showNotice(currentLanguage === "si"
-    ? "දැන්වීම් පළ කිරීමේ ගිණුම් පහසුකම Phase 2 හිදී එක් කරනු ඇත."
-    : "Seller accounts and ad posting will be added in Phase 2.");
-});
-
-document.getElementById("currentYear").textContent = new Date().getFullYear();
+if(supabaseClient){
+  supabaseClient.auth.getSession().then(({data})=>setAuthUI(data.session?.user||null));
+  supabaseClient.auth.onAuthStateChange((_event,session)=>setAuthUI(session?.user||null));
+  loadLiveListings();
+}else{
+  setAuthUI(null);
+  console.error("Supabase configuration or SDK is missing.");
+}
+$("currentYear").textContent=new Date().getFullYear();
 renderListings();
