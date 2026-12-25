@@ -43,3 +43,17 @@ body.dialog-open{overflow:hidden}
 .advanced-filters input,.advanced-filters select{width:100%;min-width:0;padding:10px 11px;border:1px solid #dce5de;border-radius:8px;background:#fff;color:#26382b;font:inherit;font-size:12px}
 .advanced-filters input:focus,.advanced-filters select:focus{outline:2px solid #a6c9ad;border-color:#75a982}
 @media(max-width:620px){.advanced-filters{grid-template-columns:1fr;gap:9px;margin:-5px 0 16px;padding:12px}.advanced-filters label{font-size:10px}.advanced-filters input,.advanced-filters select{padding:10px}}
+
+/* Phase 6 seller dashboard */
+.dashboard-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.dashboard-summary>div{display:grid;gap:2px;padding:12px 8px;text-align:center;border:1px solid #e1e9e2;border-radius:10px;background:#f8fbf8}
+.dashboard-summary strong{font-size:20px;color:#14532d}.dashboard-summary span{font-size:10px;color:#68756c}
+.my-listings-content{display:grid;gap:10px}
+.my-listing-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e1e9e2;border-radius:11px;background:#fff}
+.my-listing-info{display:grid;gap:4px;min-width:0}.my-listing-info>strong{font-size:13px;overflow-wrap:anywhere}.my-listing-info>span:not(.listing-status){font-size:11px;color:#68756c}.my-listing-info small{font-size:10px;color:#8a6b2d}
+.listing-status{width:fit-content;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800}
+.status-pending{background:#fff5d9;color:#8a6413}.status-active{background:#e5f5e9;color:#176334}.status-rejected{background:#fdeaea;color:#a52a2a}.status-sold{background:#edf0f2;color:#58636b}
+.my-listing-actions{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}.my-listing-actions .button{padding:8px 10px;font-size:10px}
+.button-danger{background:#fff;border:1px solid #e7baba;color:#a52a2a}
+.dashboard-empty,.dashboard-loading,.dashboard-error{text-align:center;padding:28px 12px;color:#68756c;font-size:12px}.dashboard-empty strong{color:#26382b}.dashboard-empty p{margin:6px 0 0}
+@media(max-width:620px){.dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.my-listing-row{align-items:flex-start;flex-direction:column}.my-listing-actions{width:100%}.my-listing-actions .button{flex:1}}
