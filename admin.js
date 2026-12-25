@@ -1,7 +1,7 @@
 const config=window.LANKA_MARKET_SUPABASE;
 const client=window.supabase&&config?window.supabase.createClient(config.url,config.publishableKey):null;
 const $=id=>document.getElementById(id);
-let activeUser=null,loading=false,authCheckId=0;
+let activeUser=null,authCheckId=0,busy=false;
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function showMessage(id,message){$(id).textContent=message||"";}
 function showState(state){
@@ -9,22 +9,106 @@ function showState(state){
   $("dashboard").hidden=state!=="dashboard";
   $("accessDenied").hidden=state!=="denied";
 }
+function formatDate(value){const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString("si-LK");}
 async function checkAdmin(user){
   const checkId=++authCheckId;
   activeUser=user||null;
-  if(!user){showState("login");return;}
+  if(!user){showState("login");showMessage("loginMessage","");return;}
   showState("login");
   showMessage("loginMessage","පරිපාලක අවසරය පරීක්ෂා කරමින්...");
   try{
-    const {data,error}=await client.rpc("is_current_user_admin");
+    const {data,error}=await client.rpc("current_user_is_admin");
     if(checkId!==authCheckId)return;
     if(error)throw error;
     if(data!==true){showState("denied");return;}
     $("adminIdentity").textContent=user.email||"";
     showState("dashboard");
     await loadPending();
-  }catch(err){
+  }catch(error){
     if(checkId===authCheckId)showMessage("loginMessage","අවසරය පරීක්ෂා කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
-    console.error("Admin authorization check failed:",err);
+    console.error("Admin authorization check failed:",error);
   }
+}
+async function loadPending(){
+  showMessage("dashboardMessage","");
+  $("pendingList").innerHTML="";
+  $("emptyPending").hidden=true;
+  const {data,error}=await client.from("listings")
+    .select("id,title,description,price,category,district,city,contact_phone,created_at")
+    .eq("status","pending").order("created_at",{ascending:true}).limit(100);
+  if(error){
+    showMessage("dashboardMessage","දැන්වීම් ලබාගැනීමට නොහැකි වුණා. නැවත පූරණය කරන්න.");
+    console.error("Pending listings load failed:",error);return;
+  }
+  if(!data.length){$("emptyPending").hidden=false;return;}
+  $("pendingList").innerHTML=data.map(item=>`<article class="listing" data-listing-id="${escapeHtml(item.id)}">
+    <h3>${escapeHtml(item.title)}</h3>
+    <div class="listing-price">Rs. ${new Intl.NumberFormat("en-LK").format(Number(item.price))}</div>
+    <div class="listing-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.district)} · ${escapeHtml(item.city)}</span><span>${escapeHtml(formatDate(item.created_at))}</span></div>
+    <p class="listing-description">${escapeHtml(item.description)}</p>
+    <p class="listing-contact">දුරකථන: ${escapeHtml(item.contact_phone)}</p>
+    <div class="listing-actions">
+      <button class="button" type="button" data-status="active">අනුමත කරන්න</button>
+      <button class="button reject" type="button" data-status="rejected">ප්‍රතික්ෂේප කරන්න</button>
+    </div>
+  </article>`).join("");
+}
+async function moderateListing(id,status,button){
+  if(busy)return;
+  busy=true;button.disabled=true;
+  showMessage("dashboardMessage","වෙනස්කම සුරැකෙමින්...");
+  try{
+    const {data,error}=await client.from("listings")
+      .update({status}).eq("id",id).eq("status","pending").select("id").maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("Listing was not updated; it may have changed or access was denied.");
+    showMessage("dashboardMessage",status==="active"?"දැන්වීම අනුමත කළා.":"දැන්වීම ප්‍රතික්ෂේප කළා.");
+    await loadPending();
+  }catch(error){
+    console.error("Listing moderation failed:",error);
+    showMessage("dashboardMessage","දැන්වීම යාවත්කාලීන කළ නොහැකි වුණා. නැවත උත්සාහ කරන්න.");
+    button.disabled=false;
+  }finally{busy=false;}
+}
+$("adminLoginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!client){showMessage("loginMessage","Supabase සම්බන්ධතාවය සූදානම් නැහැ.");return;}
+  $("loginButton").disabled=true;
+  showMessage("loginMessage","පිවිසෙමින්...");
+  try{
+    const {data,error}=await client.auth.signInWithPassword({
+      email:$("adminEmail").value.trim(),
+      password:$("adminPassword").value
+    });
+    if(error)throw error;
+    await checkAdmin(data.user);
+  }catch(error){
+    console.error("Admin sign-in failed:",error);
+    showMessage("loginMessage","පිවිසීමට නොහැකි වුණා. Email සහ Password පරීක්ෂා කරන්න.");
+  }finally{$("loginButton").disabled=false;}
+});
+$("pendingList").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-status]");
+  if(!button)return;
+  const card=button.closest("[data-listing-id]");
+  if(card)moderateListing(card.dataset.listingId,button.dataset.status,button);
+});
+$("refreshButton").addEventListener("click",loadPending);
+async function signOut(){
+  if(client)await client.auth.signOut();
+  activeUser=null;showState("login");
+  showMessage("loginMessage","ඔබ ගිණුමෙන් පිටවුණා.");
+}
+$("logoutButton").addEventListener("click",signOut);
+$("deniedLogout").addEventListener("click",signOut);
+$("year").textContent=new Date().getFullYear();
+if(client){
+  client.auth.getSession().then(({data,error})=>{
+    if(error){showMessage("loginMessage","ගිණුම් තත්ත්වය පරීක්ෂා කිරීමට නොහැකි වුණා.");return;}
+    checkAdmin(data.session?.user||null);
+  });
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>checkAdmin(session?.user||null),0);});
+}else{
+  showState("login");
+  showMessage("loginMessage","Supabase SDK හෝ configuration එක සොයාගත නොහැක.");
 }
