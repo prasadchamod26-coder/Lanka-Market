@@ -228,3 +228,5 @@ body.dialog-open{overflow:hidden}
 .seller-verified-note strong{font-size:13px;color:#176334}
 .seller-profile-card .seller-verified-note{display:flex!important;flex-direction:column!important;gap:5px!important;margin:12px 0 0!important;padding-top:10px!important;border-top:1px solid #d1e5d5!important;font-size:12px!important;line-height:1.7!important;color:#245c36!important}
 .seller-profile-card .seller-verified-note strong{font-size:13px!important;color:#176334!important}
+
+.seller-verification-upload{margin-top:22px;padding:18px;border:1px solid #dce8df;border-radius:16px;background:#f8fbf8}.seller-verification-upload h3{margin:0 0 6px;font-size:18px}.seller-verification-upload>p{color:#617067;font-size:13px}.seller-verification-upload .dialog-form{margin-top:14px}.verification-upload-status{padding:10px 12px;border-radius:10px;background:#edf5ee;color:#245b36;font-weight:600;font-size:13px;margin:12px 0}.verification-upload-hint{font-size:12px!important;color:#66736a!important;margin:0}.seller-verification-upload input[type=file]{width:100%;padding:10px;border:1px dashed #b8c9bc;border-radius:10px;background:#fff}
