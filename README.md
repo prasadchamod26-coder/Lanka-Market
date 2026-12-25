@@ -87,3 +87,11 @@ No build tools are required.
 ## License
 
 License and contribution terms will be decided before public community contributions are enabled.
+
+
+## Listing photos (Phase 3)
+- Listing images are optional and support JPEG, PNG, and WebP up to 5 MB each.
+- Images are stored in the public `listing-images` Supabase Storage bucket under a folder matching the authenticated user's ID.
+- Storage policies restrict uploads and deletions to each user's own folder. Public read access is used so approved marketplace listings can display their photos.
+- The `public.listings.image_path` column stores the Storage object path; the listing remains `pending` until admin approval.
+- Do not upload private, sensitive, or personal documents as listing images.
