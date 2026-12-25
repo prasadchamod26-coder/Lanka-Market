@@ -27,29 +27,28 @@ function openDialog(id){$(id).hidden=false;document.body.classList.add("dialog-o
 function closeDialog(id){$(id).hidden=true;if($("authDialog").hidden&&$("listingDialog").hidden)document.body.classList.remove("dialog-open");}
 function relativeTime(date){const days=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/86400000));return days===0?"අද":days===1?"ඊයේ":`දින ${days}කට පෙර`;}
 
+function listingImageUrl(item){return item.image_path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";}
 function renderListings(){
-  const term=searchInput.value.trim().toLocaleLowerCase(), district=districtSelect.value;
-  let items=[...liveListings,...sampleListings].filter(item=>{
-    const category=activeCategory==="all"||item.category===activeCategory;
-    const location=district==="all"||item.district===district;
-    const match=!term||[item.title,item.place,item.district,item.category,item.description||""].join(" ").toLocaleLowerCase().includes(term);
-    return category&&location&&match;
-  });
-  if(sortSelect.value==="price-low")items.sort((a,b)=>a.price-b.price);
-  if(sortSelect.value==="price-high")items.sort((a,b)=>b.price-a.price);
-  if(sortSelect.value==="newest")items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  grid.innerHTML=items.map(item=>{
-    const imageUrl=item.image_path&&supabaseClient?supabaseClient.storage.from("listing-images").getPublicUrl(item.image_path).data.publicUrl:"";
-    const visual=imageUrl?`<img class="listing-photo" src="${escapeHtml(imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">`:`<span aria-hidden="true">${item.icon||"📦"}</span>`;
-    return `<article class="listing-card">
-    <div class="listing-art" data-category="${escapeHtml(item.category)}" aria-label="Listing image"><span class="sample-tag">${item.sample?"උදාහරණය":"සැබෑ දැන්වීම"}</span>${visual}</div>
-    <div class="listing-body"><h3 class="listing-title">${escapeHtml(item.title)}</h3><div class="listing-price">${formatPrice(item.price)}</div>
-    <div class="listing-meta"><span>⌖ ${escapeHtml(item.place)}</span><span>${escapeHtml(item.time)}</span></div>
-    ${item.sample?"":`<a class="seller-contact" href="tel:${encodeURIComponent(item.contact_phone)}">විකුණුම්කරු අමතන්න · ${escapeHtml(item.contact_phone)}</a>`}
-    </div></article>`;
-  }).join("");
-  resultCount.textContent=currentLanguage==="si"?`සැබෑ දැන්වීම් ${liveListings.length}ක් • උදාහරණ ${items.filter(x=>x.sample).length}ක්`:`${liveListings.length} live listings • ${items.filter(x=>x.sample).length} samples shown`;
-  emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
+ const term=searchInput.value.trim().toLocaleLowerCase(),district=districtSelect.value;
+ let items=[...liveListings,...sampleListings].filter(item=>(activeCategory==="all"||item.category===activeCategory)&&(district==="all"||item.district===district)&&(!term||[item.title,item.place,item.district,item.category,item.description||""].join(" ").toLocaleLowerCase().includes(term)));
+ if(sortSelect.value==="price-low")items.sort((x,y)=>x.price-y.price);
+ if(sortSelect.value==="price-high")items.sort((x,y)=>y.price-x.price);
+ if(sortSelect.value==="newest")items.sort((x,y)=>new Date(y.created_at||0)-new Date(x.created_at||0));
+ grid.innerHTML=items.map(item=>{
+  const url=listingImageUrl(item),visual=url?'<img class="listing-photo" src="'+escapeHtml(url)+'" alt="'+escapeHtml(item.title)+'" loading="lazy">':'<span aria-hidden="true">'+escapeHtml(item.icon||"📦")+'</span>';
+  return '<article class="listing-card"><div class="listing-art" data-category="'+escapeHtml(item.category)+'"><span class="sample-tag">'+(item.sample?"උදාහරණය":"සැබෑ දැන්වීම")+'</span>'+visual+'</div><div class="listing-body"><h3 class="listing-title">'+escapeHtml(item.title)+'</h3><div class="listing-price">'+formatPrice(item.price)+'</div><div class="listing-meta"><span>⌖ '+escapeHtml(item.place||item.city||"")+'</span><span>'+escapeHtml(item.time||"")+'</span></div><button class="button button-outline listing-details-button" type="button" data-open-listing="'+escapeHtml(item.id)+'">විස්තර බලන්න</button></div></article>';
+ }).join("");
+ resultCount.textContent=currentLanguage==="si"?`සැබෑ දැන්වීම් ${liveListings.length}ක් • උදාහරණ ${items.filter(x=>x.sample).length}ක්`:`${liveListings.length} live listings • ${items.filter(x=>x.sample).length} samples shown`;
+ emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
+}
+function openListingDetails(id){
+ const item=[...liveListings,...sampleListings].find(x=>String(x.id)===String(id));if(!item)return;
+ const url=listingImageUrl(item),phone=String(item.contact_phone||"").replace(/[^0-9]/g,""),wa=phone?(phone.startsWith("0")?"94"+phone.slice(1):phone):"";
+ const related=[...liveListings,...sampleListings].filter(x=>String(x.id)!==String(item.id)&&x.category===item.category).slice(0,3);
+ const image=url?'<img class="details-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(item.title)+'">':'<div class="details-placeholder">'+escapeHtml(item.icon||"📦")+'</div>';
+ const contacts=(phone?'<a class="detail-contact-button" href="tel:'+escapeHtml(phone)+'">📞 දුරකථනයෙන් අමතන්න</a>':"")+(wa?'<a class="detail-contact-button whatsapp-button" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp පණිවිඩයක් යවන්න</a>':"");
+ $("detailsContent").innerHTML=image+'<span class="eyebrow">'+(item.sample?"උදාහරණ දැන්වීම":"සැබෑ දැන්වීම")+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>දැන්වීමේ විස්තර</h3><p>'+escapeHtml(item.description||"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.")+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.</p>')+(related.length?'<section class="related-listings"><h3>අදාළ වෙනත් දැන්වීම්</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
+ openDialog("detailsDialog");
 }
 async function loadLiveListings(){
   if(!supabaseClient){showNotice("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.");return;}
@@ -84,6 +83,7 @@ function setAuthMode(signup){
   $("authMessage").textContent="";
 }
 
+grid.addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
 $("categoryGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-category]");if(!button)return;
   activeCategory=button.dataset.category;
