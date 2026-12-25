@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="supabase-config.js"></script>
   <script src="i18n.js?v=language-audit-7"></script>
-  <script src="app.js?v=password-recovery-1" defer></script>
+  <script src="app.js?v=password-recovery-otp-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -133,6 +133,13 @@
         <label id="resetEmailLabel"><span id="resetEmailText">විද්‍යුත් තැපෑල</span><input id="resetEmail" type="email" required autocomplete="email"></label>
         <button class="button button-primary" id="resetRequestSubmit" type="submit">මුරපදය නැවත සකස් කිරීමේ සබැඳිය එවන්න</button>
         <button class="dialog-switch" id="resetRequestBack" type="button">ආපසු යන්න</button>
+      </form>
+      <form id="resetOtpForm" class="dialog-form" hidden>
+        <label><span id="resetOtpCodeText">Email එකට ලැබුණු ඉලක්කම් 6ක කේතය</span><input id="resetOtpToken" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
+        <label><span id="resetOtpPasswordText">අලුත් මුරපදය</span><input id="resetOtpPassword" type="password" minlength="8" required autocomplete="new-password"></label>
+        <label><span id="resetOtpConfirmText">අලුත් මුරපදය නැවත ඇතුළත් කරන්න</span><input id="resetOtpPasswordConfirm" type="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="button button-primary" id="resetOtpSubmit" type="submit">කේතය තහවුරු කර මුරපදය වෙනස් කරන්න</button>
+        <button class="dialog-switch" id="resetOtpBack" type="button">ආපසු යන්න</button>
       </form>
       <form id="passwordRecoveryForm" class="dialog-form" hidden>
         <label id="recoveryPasswordLabel"><span id="recoveryPasswordText">අලුත් මුරපදය</span><input id="recoveryPassword" type="password" minlength="8" required autocomplete="new-password"></label>
