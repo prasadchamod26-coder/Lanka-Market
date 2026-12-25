@@ -84,8 +84,8 @@ function setLanguage(language){
   $("languageToggle").textContent=language==="si"?"EN":"සිං";renderListings();
 }
 function setAuthUI(user){
-  if(user)loadFavorites();else{favoriteIds=new Set();favoriteListings=[];renderListings();}
   currentUser=user;
+  if(user)loadFavorites();else{favoriteIds=new Set();favoriteListings=[];renderListings();}
   $("accountButton").textContent=user?(user.email.split("@")[0]):"පිවිසෙන්න";
   $("headerMyListingsButton").hidden=!user;
   $("headerMyListingsButton").textContent=currentLanguage==="si"?"මගේ දැන්වීම්":"My listings";
