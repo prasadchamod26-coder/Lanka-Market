@@ -50,12 +50,12 @@ function openListingDetails(id){
  const related=[...liveListings,...sampleListings].filter(x=>String(x.id)!==String(item.id)&&x.category===item.category).slice(0,3);
  const image=url?'<img class="details-image" src="'+escapeHtml(url)+'" alt="'+escapeHtml(item.title)+'">':'<div class="details-placeholder">'+escapeHtml(item.icon||"📦")+'</div>';
  const contacts=(phone?'<a class="detail-contact-button" href="tel:'+escapeHtml(phone)+'">📞 දුරකථනයෙන් අමතන්න</a>':"")+(wa?'<a class="detail-contact-button whatsapp-button" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp පණිවිඩයක් යවන්න</a>':"");
- $("detailsContent").innerHTML=image+'<span class="eyebrow">'+(item.sample?"උදාහරණ දැන්වීම":"සැබෑ දැන්වීම")+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>දැන්වීමේ විස්තර</h3><p>'+escapeHtml(item.description||"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.")+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.</p>')+(related.length?'<section class="related-listings"><h3>අදාළ වෙනත් දැන්වීම්</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
+ $("detailsContent").innerHTML=image+(item.user_id?'<button class="button button-outline seller-profile-button" type="button" data-seller-profile="'+escapeHtml(item.user_id)+'">විකුණුම්කරුගේ පැතිකඩ බලන්න</button>':"")+'<span class="eyebrow">'+(item.sample?"උදාහරණ දැන්වීම":"සැබෑ දැන්වීම")+'</span><h2 class="details-title">'+escapeHtml(item.title)+'</h2><div class="details-price">'+formatPrice(item.price)+'</div><div class="details-location">⌖ '+escapeHtml(item.district||"")+' · '+escapeHtml(item.city||item.place||"")+'</div><section class="details-description"><h3>දැන්වීමේ විස්තර</h3><p>'+escapeHtml(item.description||"මෙම උදාහරණ දැන්වීමට අමතර විස්තර ඇතුළත් කර නැත.")+'</p></section>'+(contacts?'<div class="details-contacts">'+contacts+'</div>':'<p class="details-contact-note">විකුණුම්කරුගේ සම්බන්ධතා තොරතුරු ලබා දී නැත.</p>')+(related.length?'<section class="related-listings"><h3>අදාළ වෙනත් දැන්වීම්</h3><div class="related-grid">'+related.map(x=>'<button class="related-item" type="button" data-open-listing="'+escapeHtml(x.id)+'"><strong>'+escapeHtml(x.title)+'</strong><span>'+formatPrice(x.price)+'</span></button>').join("")+'</div></section>':"");
  openDialog("detailsDialog");
 }
 async function loadLiveListings(){
   if(!supabaseClient){showNotice("දත්ත සම්බන්ධතාවය සූදානම් නැහැ.");return;}
-  const {data,error}=await supabaseClient.from("listings").select("id,title,description,price,category,district,city,contact_phone,image_path,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await supabaseClient.from("listings").select("id,user_id,title,description,price,category,district,city,contact_phone,image_path,created_at").eq("status","active").order("created_at",{ascending:false}).limit(100);
   if(error){console.error("Listing load error:",error);return;}
   liveListings=(data||[]).map(x=>({...x,price:Number(x.price),place:x.city,time:relativeTime(x.created_at),sample:false}));
   renderListings();
@@ -99,6 +99,47 @@ function openEditListing(id){
  closeDialog("dashboardDialog");openDialog("editListingDialog");
 }
 async function showMyListings(){if(!currentUser){setAuthMode(false);openDialog("authDialog");return;}openDialog("dashboardDialog");await loadMyListings();}
+async function loadOwnProfile(){
+ if(!currentUser||!supabaseClient)return null;
+ const {data,error}=await supabaseClient.from("profiles").select("id,display_name,phone,district,city,bio,is_public").eq("id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data)return data;
+ const fallback=String(currentUser.user_metadata?.display_name||currentUser.email?.split("@")[0]||"Lanka Market Seller").slice(0,80);
+ const {data:created,error:createError}=await supabaseClient.from("profiles").insert({id:currentUser.id,display_name:fallback,is_public:true}).select("id,display_name,phone,district,city,bio,is_public").single();
+ if(createError)throw createError;
+ return created;
+}
+async function openMyProfile(){
+ if(!currentUser){setAuthMode(false);openDialog("authDialog");return;}
+ $("profileMessage").textContent="පැතිකඩ ලබාගනිමින්...";
+ openDialog("profileDialog");
+ try{
+  const p=await loadOwnProfile();
+  $("profileDisplayName").value=p.display_name||"";
+  $("profilePhone").value=p.phone||"";
+  $("profileDistrict").value=p.district||"";
+  $("profileCity").value=p.city||"";
+  $("profileBio").value=p.bio||"";
+  $("profileIsPublic").checked=!!p.is_public;
+  $("profileMessage").textContent="";
+ }catch(error){console.error("Profile load error:",error);$("profileMessage").textContent="පැතිකඩ ලබාගැනීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";}
+}
+async function openSellerProfile(userId){
+ if(!userId||!supabaseClient)return;
+ $("sellerProfileContent").innerHTML='<p class="dashboard-loading">විකුණුම්කරුගේ තොරතුරු ලබාගනිමින්...</p>';
+ openDialog("sellerProfileDialog");
+ const {data:profile,error}=await supabaseClient.from("profiles").select("id,display_name,phone,district,city,bio,is_public").eq("id",userId).maybeSingle();
+ if(error||!profile||!profile.is_public){
+  $("sellerProfileContent").innerHTML='<span class="eyebrow">Lanka Market</span><h2>විකුණුම්කරු පැතිකඩ</h2><p class="seller-profile-empty">මෙම විකුණුම්කරු පොදු පැතිකඩක් සකස් කර නැහැ. දැන්වීමේ ඇති සම්බන්ධතා තොරතුරු භාවිතා කරන්න.</p>';
+  return;
+ }
+ const {data:listings,error:listError}=await supabaseClient.from("listings").select("id,title,price,district,city").eq("user_id",userId).eq("status","active").order("created_at",{ascending:false}).limit(50);
+ const phone=String(profile.phone||"").replace(/[^0-9]/g,"");
+ const wa=phone?(phone.startsWith("0")?"94"+phone.slice(1):phone):"";
+ const name=escapeHtml(profile.display_name||"Lanka Market Seller");
+ $("sellerProfileContent").innerHTML='<span class="eyebrow">Lanka Market · විකුණුම්කරු</span><div class="seller-profile-heading"><div class="seller-profile-avatar">'+escapeHtml((profile.display_name||"L").trim().charAt(0).toUpperCase())+'</div><div><h2>'+name+'</h2><div class="seller-profile-location">'+escapeHtml([profile.city,profile.district].filter(Boolean).join(" · ")||"ශ්‍රී ලංකාව")+'</div></div></div>'+(profile.bio?'<div class="seller-profile-bio">'+escapeHtml(profile.bio)+'</div>':"")+(wa?'<a class="seller-profile-contact" href="https://wa.me/'+escapeHtml(wa)+'" target="_blank" rel="noopener noreferrer">WhatsApp මගින් අමතන්න</a>':"")+'<h3>සක්‍රිය දැන්වීම් ('+(listings?.length||0)+')</h3>'+(listError?'<p class="seller-profile-empty">දැන්වීම් ලබාගැනීමට නොහැකි වුණා.</p>':listings?.length?'<div class="seller-profile-listings">'+listings.map(x=>'<div class="seller-profile-listing"><strong>'+escapeHtml(x.title)+' · '+escapeHtml(x.city||x.district||"")+'</strong><span>'+formatPrice(Number(x.price))+'</span></div>').join("")+'</div>':'<p class="seller-profile-empty">දැනට සක්‍රිය දැන්වීම් නැහැ.</p>');
+}
+
 function setAuthMode(signup){
   $("otpForm").hidden=true;$("authForm").hidden=false;
   $("authForm").dataset.mode=signup?"signup":"login";
@@ -111,7 +152,8 @@ function setAuthMode(signup){
 }
 
 grid.addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
-$("detailsContent").addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
+$("detailsContent").addEventListener("click",event=>{const seller=event.target.closest("[data-seller-profile]");if(seller){openSellerProfile(seller.dataset.sellerProfile);return;}const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
+$("sellerProfileContent").addEventListener("click",event=>{const button=event.target.closest("[data-open-listing]");if(button)openListingDetails(button.dataset.openListing);});
 $("categoryGrid").addEventListener("click",event=>{
   const button=event.target.closest("[data-category]");if(!button)return;
   activeCategory=button.dataset.category;
@@ -183,6 +225,19 @@ $("otpBack").addEventListener("click",()=>{
   $("authMessage").textContent="";pendingSignupEmail="";
 });
 $("myListingsButton").addEventListener("click",showMyListings);
+$("myProfileButton").addEventListener("click",openMyProfile);
+$("dashboardProfileButton").addEventListener("click",()=>{closeDialog("dashboardDialog");openMyProfile();});
+$("profileForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser||!supabaseClient)return;
+ const phone=$("profilePhone").value.trim();
+ if(phone&&!/^\\+?[0-9][0-9 ()-]{7,18}$/.test(phone)){$("profileMessage").textContent="නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.";return;}
+ const payload={id:currentUser.id,display_name:$("profileDisplayName").value.trim(),phone:phone||null,district:$("profileDistrict").value||null,city:$("profileCity").value.trim()||null,bio:$("profileBio").value.trim(),is_public:$("profileIsPublic").checked,updated_at:new Date().toISOString()};
+ const button=$("profileSaveButton");button.disabled=true;$("profileMessage").textContent="පැතිකඩ සුරකිමින්...";
+ const {error}=await supabaseClient.from("profiles").upsert(payload,{onConflict:"id"});
+ button.disabled=false;
+ if(error){console.error("Profile save error:",error);$("profileMessage").textContent="පැතිකඩ සුරැකීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.";return;}
+ $("profileMessage").textContent="ඔබගේ පැතිකඩ සාර්ථකව සුරැකුණා.";
+ });
  $("headerMyListingsButton").addEventListener("click",showMyListings);
 $("myListingsContent").addEventListener("click",async event=>{
  const edit=event.target.closest("[data-edit-listing]");if(edit){openEditListing(edit.dataset.editListing);return;}
