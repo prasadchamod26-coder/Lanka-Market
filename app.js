@@ -1,13 +1,4 @@
-const sampleListings = [
-  {id:"sample-1",title:"Toyota Aqua 2015 — හොඳ තත්ත්වයේ",price:6850000,category:"vehicles",district:"Colombo",place:"Nugegoda",icon:"🚗",time:"අද",sample:true},
-  {id:"sample-2",title:"පර්චස් 10ක ඉඩම — ප්‍රධාන මාර්ගයට ආසන්නව",price:1850000,category:"property",district:"Hambantota",place:"Beliatta",icon:"🌳",time:"ඊයේ",sample:true},
-  {id:"sample-3",title:"Samsung Galaxy A55 5G — 256GB",price:89500,category:"electronics",district:"Gampaha",place:"Kadawatha",icon:"📱",time:"දින 2කට පෙර",sample:true},
-  {id:"sample-4",title:"නවීන Sofa set එකක් — හොඳ තත්ත්වයේ",price:125000,category:"home",district:"Galle",place:"Galle",icon:"🛋️",time:"දින 2කට පෙර",sample:true},
-  {id:"sample-5",title:"අලුත්ම කාන්තා Handbag එක",price:4500,category:"fashion",district:"Kandy",place:"Kandy",icon:"👜",time:"දින 3කට පෙර",sample:true},
-  {id:"sample-6",title:"අත් ට්‍රැක්ටරය — කෘෂිකාර්මික වැඩ සඳහා",price:235000,category:"agriculture",district:"Matara",place:"Akuressa",icon:"🚜",time:"දින 3කට පෙර",sample:true},
-  {id:"sample-7",title:"HP Laptop — Core i5, 8GB RAM",price:145000,category:"electronics",district:"Colombo",place:"Maharagama",icon:"💻",time:"දින 4කට පෙර",sample:true},
-  {id:"sample-8",title:"කුඩා නිවසක් සමඟ පර්චස් 12ක ඉඩම",price:9750000,category:"property",district:"Hambantota",place:"Walasmulla",icon:"🏡",time:"දින 5කට පෙර",sample:true}
-];
+const sampleListings = [];
 
 const SUBCATEGORY_OPTIONS={
 property:[["land","ඉඩම්","Land"],["house","නිවාස","Houses"],["apartment","මහල් නිවාස","Apartments"],["rooms","කාමර","Rooms"],["rent_house","කුලී නිවාස","Houses for rent"],["commercial","වාණිජ දේපළ","Commercial property"],["agricultural_land","වගා ඉඩම්","Agricultural land"],["holiday","නිවාඩු නිවාස","Holiday homes"],["other","වෙනත්","Other"]],
@@ -71,7 +62,7 @@ function renderListings(){
    return '<article class="listing-card"><div class="listing-art" data-category="'+escapeHtml(item.category)+'"><span class="sample-tag">'+(item.sample?"උදාහරණය":"සැබෑ දැන්වීම")+'</span>'+visual+'</div><div class="listing-body"><h3 class="listing-title">'+escapeHtml(item.title)+'</h3><div class="listing-price">'+formatPrice(item.price)+'</div><div class="listing-meta"><span>⌖ '+escapeHtml(item.place||item.city||"")+'</span><span>'+escapeHtml(formatListingTime(item.time||""))+'</span></div>'+favoriteButtonMarkup(item)+'<button class="button button-outline listing-details-button" type="button" data-open-listing="'+escapeHtml(item.id)+'">'+(currentLanguage==="si"?"විස්තර බලන්න":"View details")+'</button></div></article>';
  }).join("");
  const realCount=items.filter(x=>!x.sample).length,sampleCount=items.filter(x=>x.sample).length;
- resultCount.textContent=currentLanguage==="si"?`ප්‍රතිඵල ${items.length}ක් • සැබෑ ${realCount}ක් • උදාහරණ ${sampleCount}ක්`:`${items.length} results • ${realCount} real • ${sampleCount} samples`;
+ resultCount.textContent=currentLanguage==="si"?`ප්‍රතිඵල ${items.length}ක්`:`${items.length} results`;
  emptyState.hidden=items.length!==0;grid.hidden=items.length===0;
 }
 let activeReportListingId=null;
